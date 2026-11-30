@@ -415,8 +415,7 @@ app.UseHangfireDashboard("/hangfire", new DashboardOptions
     Authorization = new[] { new DeveloperHangfireAuthorizationFilter() }
 });
 
-app.MapHealthChecks("/health");
-app.MapHealthChecks("/api/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 app.MapControllers();
 
 app.Run();

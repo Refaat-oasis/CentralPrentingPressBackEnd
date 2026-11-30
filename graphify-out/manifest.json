@@ -1,7 +1,7 @@
 {
   "CentralPress.API.csproj": {
-    "mtime": 1795476317.6124356,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.361766,
+    "seen": 1796059128.2784972,
     "ast_hash": "54ea55ebc8ad1fd08e784287043e4211",
     "semantic_hash": ""
   },
@@ -30,20 +30,20 @@
     "semantic_hash": ""
   },
   "Controllers/AdminUsersController.cs": {
-    "mtime": 1795684434.2042499,
-    "seen": 1795684825.098926,
+    "mtime": 1795905440.3672893,
+    "seen": 1796059128.2784972,
     "ast_hash": "3bff631f2a28d52134a0026e6ba46ddf",
     "semantic_hash": ""
   },
   "Controllers/AuthController.cs": {
-    "mtime": 1795477258.7652519,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.3724313,
+    "seen": 1796059128.2784972,
     "ast_hash": "4ade7a9fdafa5e5cdf8f60907f1b98da",
     "semantic_hash": ""
   },
   "Controllers/CustomersController.cs": {
-    "mtime": 1795472677.7439666,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.345308,
+    "seen": 1796059128.2784972,
     "ast_hash": "a11732ba1d77a6a05e9164332f9e52a6",
     "semantic_hash": ""
   },
@@ -54,26 +54,26 @@
     "semantic_hash": ""
   },
   "Controllers/FormulaConfigsController.cs": {
-    "mtime": 1795472677.744969,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.3473084,
+    "seen": 1796059128.2784972,
     "ast_hash": "4824a429024c94c3b19085b152d62d7a",
     "semantic_hash": ""
   },
   "Controllers/JobTitlesController.cs": {
-    "mtime": 1795472677.745967,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.349305,
+    "seen": 1796059128.2784972,
     "ast_hash": "4fe754b3c16b7f0d857e4029a9bc03d3",
     "semantic_hash": ""
   },
   "Controllers/MachineriesController.cs": {
-    "mtime": 1795472677.7484531,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.3523047,
+    "seen": 1796059128.2784972,
     "ast_hash": "0140bf13804403f0b74a4e5f332bf78c",
     "semantic_hash": ""
   },
   "Controllers/MaterialsController.cs": {
-    "mtime": 1795472677.7494526,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.353304,
+    "seen": 1796059128.2784972,
     "ast_hash": "2b4070a0f171900555ae4d15c9d386a4",
     "semantic_hash": ""
   },
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "Controllers/SuperAdminController.cs": {
-    "mtime": 1795477259.254685,
-    "seen": 1795477443.7782764,
-    "ast_hash": "7d34161a9d4b2b9e45f752738325bb61",
+    "mtime": 1795905440.3764315,
+    "seen": 1796059128.2784972,
+    "ast_hash": "daf5f711d2d6fe44107f25412cec9a5e",
     "semantic_hash": ""
   },
   "Controllers/TasweyaController.cs": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "DTOs/AuditBacklogQueryDto.cs": {
-    "mtime": 1795476420.8499424,
-    "seen": 1795477443.7782764,
-    "ast_hash": "b1f50feb10d8cca32d992c64fa9e4fd6",
+    "mtime": 1795905440.3854332,
+    "seen": 1796059128.2784972,
+    "ast_hash": "40606ada506b21283b380e840d4d0e95",
     "semantic_hash": ""
   },
   "DTOs/CancelPaymentOrderDto.cs": {
@@ -144,8 +144,8 @@
     "semantic_hash": ""
   },
   "DTOs/CreatePaymentOrderDto.cs": {
-    "mtime": 1795472677.7584524,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.36539,
+    "seen": 1796059128.2784972,
     "ast_hash": "d0d29cc309e78c84e0fbbdf053eae20f",
     "semantic_hash": ""
   },
@@ -318,8 +318,8 @@
     "semantic_hash": ""
   },
   "DTOs/UpdatePaymentOrderDto.cs": {
-    "mtime": 1795472677.7781289,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.3705335,
+    "seen": 1796059128.2784972,
     "ast_hash": "dc2540ad7107dc427a2e95834d4a6e5f",
     "semantic_hash": ""
   },
@@ -348,14 +348,14 @@
     "semantic_hash": ""
   },
   "Data/ApplicationDbContext.cs": {
-    "mtime": 1795476418.1768324,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.408473,
+    "seen": 1796059128.2784972,
     "ast_hash": "d3eb54fa3923fb30006b400b5bfad272",
     "semantic_hash": ""
   },
   "Data/DbInitializer.cs": {
-    "mtime": 1795477260.2806528,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.4164734,
+    "seen": 1796059128.2784972,
     "ast_hash": "c9943e2305153a073bcb6f8040b82ae8",
     "semantic_hash": ""
   },
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "Documents/LibreOfficeWarmService.cs": {
-    "mtime": 1795477260.6039276,
-    "seen": 1795477443.7782764,
-    "ast_hash": "b417c54f2d60df50919f99a413872303",
+    "mtime": 1795905440.420473,
+    "seen": 1796059128.2784972,
+    "ast_hash": "8030ee492ac27ae0894b6504e858ef5c",
     "semantic_hash": ""
   },
   "Documents/MachineryLine.cs": {
@@ -438,8 +438,8 @@
     "semantic_hash": ""
   },
   "Documents/PdfConverter.cs": {
-    "mtime": 1795477261.0617507,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.4267445,
+    "seen": 1796059128.2784972,
     "ast_hash": "5fec3741f4a1354e004011874bfb0167",
     "semantic_hash": ""
   },
@@ -486,8 +486,8 @@
     "semantic_hash": ""
   },
   "Entities/AuditBacklog.cs": {
-    "mtime": 1795476415.8023987,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.4325757,
+    "seen": 1796059128.2784972,
     "ast_hash": "037d3870ae71d3852188abdc2923fde8",
     "semantic_hash": ""
   },
@@ -594,14 +594,14 @@
     "semantic_hash": ""
   },
   "Filters/AuditBacklogActionFilter.cs": {
-    "mtime": 1795477261.5401888,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.4406722,
+    "seen": 1796059128.2784972,
     "ast_hash": "cf2137840be487b493377f68d8303356",
     "semantic_hash": ""
   },
   "Filters/PermissionAuthorizeAttribute.cs": {
-    "mtime": 1795477262.0797644,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.4547255,
+    "seen": 1796059128.2784972,
     "ast_hash": "6901734ba5e1a8333310212e354649c4",
     "semantic_hash": ""
   },
@@ -618,8 +618,8 @@
     "semantic_hash": ""
   },
   "Middleware/UserSessionValidationMiddleware.cs": {
-    "mtime": 1795477262.3313806,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.4803162,
+    "seen": 1796059128.2784972,
     "ast_hash": "75ac85ef130a2d32508aa1251bdea51c",
     "semantic_hash": ""
   },
@@ -732,8 +732,8 @@
     "semantic_hash": ""
   },
   "Migrations/ApplicationDbContextModelSnapshot.cs": {
-    "mtime": 1795477262.894281,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.5164618,
+    "seen": 1796059128.2784972,
     "ast_hash": "ec95320fc5a3ebd7196bf96e34687748",
     "semantic_hash": ""
   },
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "Program.cs": {
-    "mtime": 1795477263.1318164,
-    "seen": 1795477443.7782764,
-    "ast_hash": "d293032e15454bb262964f24f7b8f749",
+    "mtime": 1796059053.7010067,
+    "seen": 1796059128.2784972,
+    "ast_hash": "650fc665fb0bfb7ac6f76b1161533547",
     "semantic_hash": ""
   },
   "Properties/launchSettings.json": {
@@ -756,8 +756,8 @@
     "semantic_hash": ""
   },
   "Services/AdminUserService.cs": {
-    "mtime": 1795684433.8326354,
-    "seen": 1795684825.098926,
+    "mtime": 1795905440.5306642,
+    "seen": 1796059128.2784972,
     "ast_hash": "74b596e3a447af9a99563a8483d92c08",
     "semantic_hash": ""
   },
@@ -768,14 +768,14 @@
     "semantic_hash": ""
   },
   "Services/AuditLogService.cs": {
-    "mtime": 1795476437.9954898,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.5431545,
+    "seen": 1796059128.2784972,
     "ast_hash": "0faf6d6baf7c7dd7755976f47ef96e73",
     "semantic_hash": ""
   },
   "Services/AuthService.cs": {
-    "mtime": 1795477263.9868257,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.5471218,
+    "seen": 1796059128.2784972,
     "ast_hash": "10161ff13a3acdec361e432d100410af",
     "semantic_hash": ""
   },
@@ -786,8 +786,8 @@
     "semantic_hash": ""
   },
   "Services/EmailService.cs": {
-    "mtime": 1795477264.4058757,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.5565746,
+    "seen": 1796059128.2784972,
     "ast_hash": "f85e3b8816833279829d8875b91396ae",
     "semantic_hash": ""
   },
@@ -798,8 +798,8 @@
     "semantic_hash": ""
   },
   "Services/IAdminUserService.cs": {
-    "mtime": 1795684433.1498182,
-    "seen": 1795684825.098926,
+    "mtime": 1795905440.5626209,
+    "seen": 1796059128.2784972,
     "ast_hash": "42863bde786d7718114b4355f66a5ace",
     "semantic_hash": ""
   },
@@ -810,8 +810,8 @@
     "semantic_hash": ""
   },
   "Services/IAuthService.cs": {
-    "mtime": 1795477264.7420638,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.567701,
+    "seen": 1796059128.2784972,
     "ast_hash": "d758316f5ad1342ce0599706dd6e23f2",
     "semantic_hash": ""
   },
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "Services/IEmailService.cs": {
-    "mtime": 1795476335.60546,
-    "seen": 1795477443.7782764,
-    "ast_hash": "da41b67df019aac32189d44296c3895b",
+    "mtime": 1795905440.575317,
+    "seen": 1796059128.2784972,
+    "ast_hash": "5ba269caee5048253be6e5682a81682a",
     "semantic_hash": ""
   },
   "Services/IFormulaConfigService.cs": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "Services/ISuperAdminService.cs": {
-    "mtime": 1795477265.3993654,
-    "seen": 1795477443.7782764,
-    "ast_hash": "3b13cf68fa70741a8952f15e2af28695",
+    "mtime": 1795905440.5823674,
+    "seen": 1796059128.2784972,
+    "ast_hash": "7efd7669e2a0b6d7a39e4d4eeb02c6b2",
     "semantic_hash": ""
   },
   "Services/ITafqeetService.cs": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "Services/ITokenService.cs": {
-    "mtime": 1795477265.6277294,
-    "seen": 1795477443.7782764,
-    "ast_hash": "f9b4fb325f92b85aef760b8826a2b248",
+    "mtime": 1795905440.5863671,
+    "seen": 1796059128.2784972,
+    "ast_hash": "adc415fbafdda25fd777a1396a6d6146",
     "semantic_hash": ""
   },
   "Services/JobTitleService.cs": {
@@ -948,8 +948,8 @@
     "semantic_hash": ""
   },
   "Services/PaymentOrderService.cs": {
-    "mtime": 1795472677.9674785,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905431.4124894,
+    "seen": 1796059128.2784972,
     "ast_hash": "54fef920e5fab8a5226e62ed5112faea",
     "semantic_hash": ""
   },
@@ -960,8 +960,8 @@
     "semantic_hash": ""
   },
   "Services/PermissionService.cs": {
-    "mtime": 1795477265.9329987,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.6092134,
+    "seen": 1796059128.2784972,
     "ast_hash": "a4d3d73591e01e46e9267a688a52ccb9",
     "semantic_hash": ""
   },
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "Services/SuperAdminService.cs": {
-    "mtime": 1795477266.2393227,
-    "seen": 1795477443.7782764,
-    "ast_hash": "6d3333835df48a3dbada683873a9f54e",
+    "mtime": 1795905440.62473,
+    "seen": 1796059128.2784972,
+    "ast_hash": "e9bed28317719e4d270fc1af692e48ee",
     "semantic_hash": ""
   },
   "Services/TafqeetService.cs": {
@@ -996,8 +996,8 @@
     "semantic_hash": ""
   },
   "Services/TokenService.cs": {
-    "mtime": 1795477266.458961,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.6375253,
+    "seen": 1796059128.2784972,
     "ast_hash": "480a78af8370b232232022d83b8c5e94",
     "semantic_hash": ""
   },
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "ViewModels/AuditBacklogViewModel.cs": {
-    "mtime": 1795476426.2587078,
-    "seen": 1795477443.7782764,
-    "ast_hash": "d57eb422e5b4aaa7b8562c9497144ba2",
+    "mtime": 1795905440.6784883,
+    "seen": 1796059128.2784972,
+    "ast_hash": "9e4143f005891b26d9253e5bd5d0fc6a",
     "semantic_hash": ""
   },
   "ViewModels/AuthTokenViewModel.cs": {
@@ -1272,20 +1272,20 @@
     "semantic_hash": ""
   },
   "ViewModels/UserProfileViewModel.cs": {
-    "mtime": 1795477267.433225,
-    "seen": 1795477443.7782764,
-    "ast_hash": "cb1049433838fa46e74e6268984bb427",
+    "mtime": 1795905440.6942458,
+    "seen": 1796059128.2795274,
+    "ast_hash": "a5d3fa4669410c4387495f9f8489a4ea",
     "semantic_hash": ""
   },
   "appsettings.Production.template.json": {
-    "mtime": 1795477267.6802275,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.7002366,
+    "seen": 1796059128.2795274,
     "ast_hash": "131e0260a7207cdfa0c784719757b4b4",
     "semantic_hash": ""
   },
   "appsettings.example.json": {
-    "mtime": 1795477267.93811,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.7194688,
+    "seen": 1796059128.2795274,
     "ast_hash": "10fcdefc2e833f35af5d947950def30e",
     "semantic_hash": ""
   },
@@ -1302,20 +1302,20 @@
     "semantic_hash": ""
   },
   "graphify-out/converted/Tasweya_Multi_eb52a332.md": {
-    "mtime": 1795477429.6015654,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.7524223,
+    "seen": 1796059128.2795274,
     "ast_hash": "5c71d12b73014b90785b6adf2e360949",
     "semantic_hash": ""
   },
   "graphify-out/converted/Tasweya_Single_f3bc18a3.md": {
-    "mtime": 1795477429.6309958,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.7574222,
+    "seen": 1796059128.2795274,
     "ast_hash": "455eb92fc2c9e392922c40c0c388e809",
     "semantic_hash": ""
   },
   "graphify-out/converted/moqaysa_6a9b76ef.md": {
-    "mtime": 1795477429.6833203,
-    "seen": 1795477443.7782764,
+    "mtime": 1795905440.759587,
+    "seen": 1796059128.2795274,
     "ast_hash": "589d9f6e8857ea8753ef9ba6d4093ea1",
     "semantic_hash": ""
   },
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "Filters/DeveloperHangfireAuthorizationFilter.cs": {
-    "mtime": 1795476333.1216676,
-    "seen": 1795477443.7782764,
-    "ast_hash": "a100d298cc6705c6ad116d60cd47af3d",
+    "mtime": 1795905440.4497266,
+    "seen": 1796059128.2784972,
+    "ast_hash": "2b7144b44a78c773efa515501f115ec7",
     "semantic_hash": ""
   },
   "Helpers/ArabicDigits.cs": {
@@ -1350,45 +1350,57 @@
     "semantic_hash": ""
   },
   "Migrations/20261124013500_M8_AuditBacklogStatusAndErrorTracking.Designer.cs": {
-    "mtime": 1795477675.5651944,
-    "seen": 1795480745.6738162,
+    "mtime": 1795905440.4914775,
+    "seen": 1796059128.2784972,
     "ast_hash": "9c15f64e28fd5e8597c20fa7a175228a",
     "semantic_hash": ""
   },
   "Migrations/20261124013500_M8_AuditBacklogStatusAndErrorTracking.cs": {
-    "mtime": 1795476953.7327282,
-    "seen": 1795477443.7782764,
-    "ast_hash": "39784fa6e1256e83d451f051a3b233df",
+    "mtime": 1795905440.4983156,
+    "seen": 1796059128.2784972,
+    "ast_hash": "9ab41f5a5c680e1b903829d08f0df27c",
     "semantic_hash": ""
   },
   "Services/EmailRetryJob.cs": {
-    "mtime": 1795476330.1057863,
-    "seen": 1795477443.7782764,
-    "ast_hash": "7f144f6ce64b33a66b14cae98a9a73a2",
+    "mtime": 1795905440.5503502,
+    "seen": 1796059128.2784972,
+    "ast_hash": "ba865f0447c692b6473335cf7dda1103",
     "semantic_hash": ""
   },
   "Services/IEmailRetryJob.cs": {
-    "mtime": 1795476327.5791714,
-    "seen": 1795477443.7782764,
-    "ast_hash": "d85030637258f07ab58673b0dc1ebb20",
+    "mtime": 1795905440.5706902,
+    "seen": 1796059128.2784972,
+    "ast_hash": "9471ba346387ad30b72ad4b35a8b75dc",
     "semantic_hash": ""
   },
   "ViewModels/HangfireJobItemViewModel.cs": {
-    "mtime": 1795476404.8592684,
-    "seen": 1795477443.7782764,
-    "ast_hash": "3b89b8bf57d65f94454e77a97fb4779c",
+    "mtime": 1795905440.686546,
+    "seen": 1796059128.2784972,
+    "ast_hash": "d062b78e117a1964813e379a014d8f22",
     "semantic_hash": ""
   },
   "ViewModels/HangfireOverviewViewModel.cs": {
-    "mtime": 1795476410.8311281,
-    "seen": 1795477443.7782764,
-    "ast_hash": "b28ce22379989c8b962be73145b51c52",
+    "mtime": 1795905440.6895156,
+    "seen": 1796059128.2784972,
+    "ast_hash": "bfb2bb0bdef5fa21be795c5c54ef12fa",
     "semantic_hash": ""
   },
   "ViewModels/HangfireStatsViewModel.cs": {
-    "mtime": 1795476401.925125,
-    "seen": 1795477443.7782764,
-    "ast_hash": "c04543c47f3c5bbb94c62ab4b3de8ff4",
+    "mtime": 1795905440.6917179,
+    "seen": 1796059128.2784972,
+    "ast_hash": "6a24dac22e3b14da16e0552bbec35dd0",
+    "semantic_hash": ""
+  },
+  "Controllers/HealthController.cs": {
+    "mtime": 1796059049.732389,
+    "seen": 1796059128.2784972,
+    "ast_hash": "7ffb37bb155ab89329aa2abfd8b598e8",
+    "semantic_hash": ""
+  },
+  "ViewModels/HealthStatusViewModel.cs": {
+    "mtime": 1796059040.5396316,
+    "seen": 1796059128.2784972,
+    "ast_hash": "b1ba6f57ad49b2009cda29cd108fc0af",
     "semantic_hash": ""
   }
 }
