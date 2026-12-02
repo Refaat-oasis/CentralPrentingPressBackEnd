@@ -40,13 +40,32 @@ public class TasweyaController : ControllerBase
 
     [HttpGet]
     [PermissionAuthorize("TASWEYA", "CanAccess")]
-    public async Task<ActionResult<List<TasweyaSummaryViewModel>>> GetAll(
+    public async Task<IActionResult> GetAll(
         [FromQuery] int? accountId,
         [FromQuery] int? customerId,
         [FromQuery] bool? isPaid,
         [FromQuery] bool activeOnly = false,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _tasweyaService.GetPagedAsync(
+                page ?? 1,
+                pageSize ?? 10,
+                search,
+                isActive,
+                accountId,
+                customerId,
+                isPaid,
+                activeOnly,
+                ct);
+            return Ok(paged);
+        }
+
         var list = await _tasweyaService.GetAllAsync(accountId, customerId, isPaid, activeOnly, ct);
         return Ok(list);
     }

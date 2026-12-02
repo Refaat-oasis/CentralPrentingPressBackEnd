@@ -100,8 +100,64 @@ public class MoqaysaService : IMoqaysaService
         bool activeOnly = false,
         CancellationToken ct = default)
     {
+        var query = BuildBaseMoqaysaQuery(customerId, jobOrderNumber, isIncludedInTasweya, isPaid, activeOnly, null);
+        var list = await query
+            .AsSplitQuery()
+            .OrderByDescending(m => m.MoqaysaId)
+            .ToListAsync(ct);
+
+        return await MapMoqaysaSummariesAsync(list, ct);
+    }
+
+    public async Task<PagedResultViewModel<MoqaysaSummaryViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? customerId = null,
+        string? jobOrderNumber = null,
+        bool? isIncludedInTasweya = null,
+        bool? isPaid = null,
+        bool activeOnly = false,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = BuildBaseMoqaysaQuery(customerId, jobOrderNumber, isIncludedInTasweya, isPaid, activeOnly, search);
+        int activeCount = await baseQuery.CountAsync(m => m.IsActive, ct);
+        int inactiveCount = await baseQuery.CountAsync(m => !m.IsActive, ct);
+
+        var filteredQuery = isActive.HasValue
+            ? baseQuery.Where(m => m.IsActive == isActive.Value)
+            : baseQuery;
+
+        int totalCount = isActive.HasValue
+            ? (isActive.Value ? activeCount : inactiveCount)
+            : activeCount + inactiveCount;
+
+        var list = await filteredQuery
+            .AsSplitQuery()
+            .OrderByDescending(m => m.MoqaysaId)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        var items = await MapMoqaysaSummariesAsync(list, ct);
+        return PagedResultViewModel<MoqaysaSummaryViewModel>.Create(items, totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private IQueryable<Moqaysa> BuildBaseMoqaysaQuery(
+        int? customerId,
+        string? jobOrderNumber,
+        bool? isIncludedInTasweya,
+        bool? isPaid,
+        bool activeOnly,
+        string? search)
+    {
         var query = _context.Moqaysat
             .IgnoreQueryFilters()
+            .AsNoTracking()
             .Include(m => m.Customer)
                 .ThenInclude(c => c!.Account)
             .Include(m => m.AccountShares)
@@ -114,9 +170,23 @@ public class MoqaysaService : IMoqaysaService
         if (isPaid.HasValue) query = query.Where(m => m.IsPaid == isPaid.Value);
         if (activeOnly) query = query.Where(m => m.IsActive);
 
-        var list = await query
-            .OrderByDescending(m => m.MoqaysaId)
-            .ToListAsync(ct);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            string ascii = Helpers.ArabicDigits.NormalizeToAscii(trimmed);
+            query = query.Where(m =>
+                m.JobOrderNumber.Contains(trimmed) ||
+                m.JobOrderNumber.Contains(ascii) ||
+                (m.Customer != null && m.Customer.CustomerNameAr.Contains(trimmed)) ||
+                (m.RequiredQuantityText != null && m.RequiredQuantityText.Contains(trimmed)));
+        }
+
+        return query;
+    }
+
+    private async Task<List<MoqaysaSummaryViewModel>> MapMoqaysaSummariesAsync(List<Moqaysa> list, CancellationToken ct)
+    {
+        if (list.Count == 0) return new List<MoqaysaSummaryViewModel>();
 
         var moqaysaIds = list.Select(m => m.MoqaysaId).ToList();
         var activeLinks = await _context.TasweyaMoqaysaLinks

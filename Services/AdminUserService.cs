@@ -39,21 +39,9 @@ public class AdminUserService : IAdminUserService
 
     public async Task<List<EmployeeSummaryViewModel>> GetAllEmployeesAsync(CancellationToken cancellationToken = default)
     {
-        var developerRoleId = await _context.Roles
-            .Where(r => r.NormalizedName == "DEVELOPER")
-            .Select(r => r.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+        var baseQuery = await BuildBaseEmployeesQueryAsync(null, null, cancellationToken);
 
-        var developerUserIds = developerRoleId != null
-            ? await _context.UserRoles
-                .Where(ur => ur.RoleId == developerRoleId)
-                .Select(ur => ur.UserId)
-                .ToListAsync(cancellationToken)
-            : new List<string>();
-
-        return await _context.Users
-            .Include(u => u.JobTitle)
-            .Where(u => u.EmployeeCode != "DEV001" && !developerUserIds.Contains(u.Id))
+        return await baseQuery
             .OrderBy(u => u.EmployeeCode)
             .Select(u => new EmployeeSummaryViewModel
             {
@@ -69,6 +57,87 @@ public class AdminUserService : IAdminUserService
                 CreatedAtUtc = u.CreatedAtUtc
             })
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<PagedResultViewModel<EmployeeSummaryViewModel>> GetPagedEmployeesAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? jobTitleId = null,
+        CancellationToken cancellationToken = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = await BuildBaseEmployeesQueryAsync(search, jobTitleId, cancellationToken);
+        int activeCount = await baseQuery.CountAsync(u => u.IsActive, cancellationToken);
+        int inactiveCount = await baseQuery.CountAsync(u => !u.IsActive, cancellationToken);
+
+        var filtered = isActive.HasValue ? baseQuery.Where(u => u.IsActive == isActive.Value) : baseQuery;
+        int totalCount = isActive.HasValue ? (isActive.Value ? activeCount : inactiveCount) : activeCount + inactiveCount;
+
+        var items = await filtered
+            .OrderBy(u => u.EmployeeCode)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .Select(u => new EmployeeSummaryViewModel
+            {
+                Id = u.Id,
+                EmployeeCode = u.EmployeeCode,
+                FullName = u.FullName,
+                Email = u.Email,
+                PhotoUrl = u.PhotoUrl,
+                JobTitleId = u.JobTitleId,
+                JobTitleName = u.JobTitle != null ? u.JobTitle.TitleNameAr : "غير محدد",
+                IsActive = u.IsActive,
+                MustChangePassword = u.MustChangePassword,
+                CreatedAtUtc = u.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return PagedResultViewModel<EmployeeSummaryViewModel>.Create(items, totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private async Task<IQueryable<ApplicationUser>> BuildBaseEmployeesQueryAsync(
+        string? search,
+        int? jobTitleId,
+        CancellationToken cancellationToken)
+    {
+        var developerRoleId = await _context.Roles
+            .AsNoTracking()
+            .Where(r => r.NormalizedName == "DEVELOPER")
+            .Select(r => r.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var developerUserIds = developerRoleId != null
+            ? await _context.UserRoles
+                .AsNoTracking()
+                .Where(ur => ur.RoleId == developerRoleId)
+                .Select(ur => ur.UserId)
+                .ToListAsync(cancellationToken)
+            : new List<string>();
+
+        var query = _context.Users
+            .AsNoTracking()
+            .Where(u => u.EmployeeCode != "DEV001" && !developerUserIds.Contains(u.Id));
+
+        if (jobTitleId.HasValue)
+        {
+            query = query.Where(u => u.JobTitleId == jobTitleId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(u =>
+                u.FullName.Contains(trimmed) ||
+                u.EmployeeCode.Contains(trimmed) ||
+                (u.Email != null && u.Email.Contains(trimmed)) ||
+                (u.JobTitle != null && u.JobTitle.TitleNameAr.Contains(trimmed)));
+        }
+
+        return query;
     }
 
     public async Task<EmployeeDetailViewModel?> GetEmployeeByIdAsync(string id, CancellationToken cancellationToken = default)

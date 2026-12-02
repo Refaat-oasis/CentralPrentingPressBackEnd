@@ -23,10 +23,21 @@ public class MaterialsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<MaterialViewModel>>> GetAll(
+    public async Task<IActionResult> GetAll(
         [FromQuery] bool activeOnly = false,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
+        [FromQuery] string? unitName = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _materialService.GetPagedAsync(page ?? 1, pageSize ?? 10, search, isActive, activeOnly, unitName, ct);
+            return Ok(paged);
+        }
+
         var list = await _materialService.GetAllAsync(activeOnly, ct);
         return Ok(list);
     }
