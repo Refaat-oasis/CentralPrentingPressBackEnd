@@ -21,8 +21,56 @@ public class ReportsService : IReportsService
 
     public async Task<List<AccountSummaryViewModel>> GetAccountsSummaryAsync(CancellationToken ct = default)
     {
+        var accounts = await _context.Accounts
+            .AsNoTracking()
+            .Where(a => a.IsActive)
+            .OrderBy(a => a.AccountId)
+            .ToListAsync(ct);
+
+        return await BuildAccountSummariesAsync(accounts, ct);
+    }
+
+    public async Task<PagedResultViewModel<AccountSummaryViewModel>> GetPagedAccountsSummaryAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var query = _context.Accounts
+            .AsNoTracking()
+            .Where(a => a.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(a =>
+                a.AccountNameAr.Contains(trimmed) ||
+                a.AccountCode.Contains(trimmed));
+        }
+
+        int totalCount = await query.CountAsync(ct);
+        var pageAccounts = await query
+            .OrderBy(a => a.AccountId)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        var items = await BuildAccountSummariesAsync(pageAccounts, ct);
+        return PagedResultViewModel<AccountSummaryViewModel>.Create(items, totalCount, safePage, safePageSize, totalCount, 0);
+    }
+
+    private async Task<List<AccountSummaryViewModel>> BuildAccountSummariesAsync(List<Entities.AccountEntity> accounts, CancellationToken ct)
+    {
+        if (accounts.Count == 0) return new List<AccountSummaryViewModel>();
+
+        var accountIds = accounts.Select(a => a.AccountId).ToList();
+
         var moqaysatAgg = await _context.MoqaysaAccountShares
-            .Where(s => s.Moqaysa != null && s.Moqaysa.IsActive)
+            .AsNoTracking()
+            .Where(s => accountIds.Contains(s.AccountId) && s.Moqaysa != null && s.Moqaysa.IsActive)
             .GroupBy(s => s.AccountId)
             .Select(g => new
             {
@@ -34,7 +82,8 @@ public class ReportsService : IReportsService
             .ToListAsync(ct);
 
         var tasweyatAgg = await _context.Tasweyat
-            .Where(t => t.IsActive)
+            .AsNoTracking()
+            .Where(t => accountIds.Contains(t.AccountId) && t.IsActive)
             .GroupBy(t => t.AccountId)
             .Select(g => new
             {
@@ -45,11 +94,6 @@ public class ReportsService : IReportsService
                 TasweyatCount = g.Count(),
                 PaidTasweyatCount = g.Sum(t => t.IsPaid ? 1 : 0)
             })
-            .ToListAsync(ct);
-
-        var accounts = await _context.Accounts
-            .Where(a => a.IsActive)
-            .OrderBy(a => a.AccountId)
             .ToListAsync(ct);
 
         var result = new List<AccountSummaryViewModel>();
@@ -89,7 +133,37 @@ public class ReportsService : IReportsService
 
     public async Task<List<CustomerSummaryViewModel>> GetCustomersSummaryAsync(CustomerSummaryFilterDto filter, CancellationToken ct = default)
     {
+        var query = BuildCustomersSummaryQuery(filter, null);
+        var customers = await query.AsSplitQuery().OrderBy(c => c.CustomerNameAr).ToListAsync(ct);
+        return MapCustomerSummaries(customers);
+    }
+
+    public async Task<PagedResultViewModel<CustomerSummaryViewModel>> GetPagedCustomersSummaryAsync(
+        CustomerSummaryFilterDto filter,
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var query = BuildCustomersSummaryQuery(filter, search);
+        int totalCount = await query.CountAsync(ct);
+        var customers = await query
+            .AsSplitQuery()
+            .OrderBy(c => c.CustomerNameAr)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        return PagedResultViewModel<CustomerSummaryViewModel>.Create(MapCustomerSummaries(customers), totalCount, safePage, safePageSize, totalCount, 0);
+    }
+
+    private IQueryable<Entities.Customer> BuildCustomersSummaryQuery(CustomerSummaryFilterDto filter, string? search)
+    {
         var query = _context.Customers
+            .AsNoTracking()
             .Include(c => c.Account)
             .Include(c => c.Moqaysat.Where(m => m.IsActive))
             .Include(c => c.Tasweyat.Where(t => t.IsActive))
@@ -98,8 +172,19 @@ public class ReportsService : IReportsService
         if (filter.CustomerId.HasValue) query = query.Where(c => c.CustomerId == filter.CustomerId.Value);
         if (filter.AccountId.HasValue) query = query.Where(c => c.AccountId == filter.AccountId.Value);
 
-        var customers = await query.OrderBy(c => c.CustomerNameAr).ToListAsync(ct);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(c =>
+                c.CustomerNameAr.Contains(trimmed) ||
+                (c.Account != null && c.Account.AccountNameAr.Contains(trimmed)));
+        }
 
+        return query;
+    }
+
+    private static List<CustomerSummaryViewModel> MapCustomerSummaries(List<Entities.Customer> customers)
+    {
         return customers.Select(c =>
         {
             decimal totalBilled = MoqaysaCalculationService.Round2(c.Moqaysat.Sum(m => m.FinalGrandTotal));
@@ -143,41 +228,141 @@ public class ReportsService : IReportsService
 
     public async Task<MoqaysatDetailedReportViewModel> GetMoqaysatDetailedAsync(MoqaysatDetailedFilterDto filter, CancellationToken ct = default)
     {
+        var query = BuildMoqaysatDetailedQuery(filter, null);
+        var items = await ProjectMoqaysatDetailed(query.OrderByDescending(m => m.MoqaysaId)).ToListAsync(ct);
+
+        var totals = new MoqaysatDetailedTotalsViewModel
+        {
+            Count = items.Count,
+            TotalRawMaterials = MoqaysaCalculationService.Round2(items.Sum(m => m.RawMaterials)),
+            TotalMaterialProcessingFee = MoqaysaCalculationService.Round2(items.Sum(m => m.MaterialProcessingFee)),
+            TotalMaterials = MoqaysaCalculationService.Round2(items.Sum(m => m.TotalMaterials)),
+            TotalWorkerWages = MoqaysaCalculationService.Round2(items.Sum(m => m.TotalWorkerWages)),
+            TotalMachineCosts = MoqaysaCalculationService.Round2(items.Sum(m => m.TotalMachineCosts)),
+            TotalAdminExpenses = MoqaysaCalculationService.Round2(items.Sum(m => m.AdminExpenses)),
+            TotalMarkupAmount = MoqaysaCalculationService.Round2(items.Sum(m => m.MarkupAmount)),
+            TotalMinistryOfFinanceFee = MoqaysaCalculationService.Round2(items.Sum(m => m.MinistryOfFinanceFee)),
+            TotalWorkersSyndicateFund = MoqaysaCalculationService.Round2(items.Sum(m => m.WorkersSyndicateFund)),
+            TotalOtherAmount = MoqaysaCalculationService.Round2(items.Sum(m => m.OtherAmount)),
+            TotalVatAmount = MoqaysaCalculationService.Round2(items.Sum(m => m.VatAmount)),
+            TotalFinalGrandTotal = MoqaysaCalculationService.Round2(items.Sum(m => m.FinalGrandTotal)),
+            FinalGrandTotal = MoqaysaCalculationService.Round2(items.Sum(m => m.FinalGrandTotal))
+        };
+
+        return new MoqaysatDetailedReportViewModel
+        {
+            Totals = totals,
+            Items = items,
+            TotalCount = items.Count,
+            Page = 1,
+            PageSize = Math.Max(1, items.Count),
+            TotalPages = 1
+        };
+    }
+
+    public async Task<MoqaysatDetailedReportViewModel> GetPagedMoqaysatDetailedAsync(
+        MoqaysatDetailedFilterDto filter,
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var query = BuildMoqaysatDetailedQuery(filter, search);
+
+        var agg = await query
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                Count = g.Count(),
+                TotalRawMaterials = g.Sum(m => m.RawMaterials),
+                TotalMaterialProcessingFee = g.Sum(m => m.MaterialProcessingFee),
+                TotalMaterials = g.Sum(m => m.TotalMaterials),
+                TotalWorkerWages = g.Sum(m => m.TotalWorkerWages),
+                TotalMachineCosts = g.Sum(m => m.TotalMachineCosts),
+                TotalAdminExpenses = g.Sum(m => m.AdminExpenses),
+                TotalMarkupAmount = g.Sum(m => m.MarkupAmount),
+                TotalMinistryOfFinanceFee = g.Sum(m => m.MinistryOfFinanceFee),
+                TotalWorkersSyndicateFund = g.Sum(m => m.WorkersSyndicateFund),
+                TotalOtherAmount = g.Sum(m => m.OtherAmount),
+                TotalVatAmount = g.Sum(m => m.VatAmount),
+                TotalFinalGrandTotal = g.Sum(m => m.FinalGrandTotal)
+            })
+            .FirstOrDefaultAsync(ct);
+
+        int totalCount = agg?.Count ?? 0;
+        var totals = new MoqaysatDetailedTotalsViewModel
+        {
+            Count = totalCount,
+            TotalRawMaterials = MoqaysaCalculationService.Round2(agg?.TotalRawMaterials ?? 0m),
+            TotalMaterialProcessingFee = MoqaysaCalculationService.Round2(agg?.TotalMaterialProcessingFee ?? 0m),
+            TotalMaterials = MoqaysaCalculationService.Round2(agg?.TotalMaterials ?? 0m),
+            TotalWorkerWages = MoqaysaCalculationService.Round2(agg?.TotalWorkerWages ?? 0m),
+            TotalMachineCosts = MoqaysaCalculationService.Round2(agg?.TotalMachineCosts ?? 0m),
+            TotalAdminExpenses = MoqaysaCalculationService.Round2(agg?.TotalAdminExpenses ?? 0m),
+            TotalMarkupAmount = MoqaysaCalculationService.Round2(agg?.TotalMarkupAmount ?? 0m),
+            TotalMinistryOfFinanceFee = MoqaysaCalculationService.Round2(agg?.TotalMinistryOfFinanceFee ?? 0m),
+            TotalWorkersSyndicateFund = MoqaysaCalculationService.Round2(agg?.TotalWorkersSyndicateFund ?? 0m),
+            TotalOtherAmount = MoqaysaCalculationService.Round2(agg?.TotalOtherAmount ?? 0m),
+            TotalVatAmount = MoqaysaCalculationService.Round2(agg?.TotalVatAmount ?? 0m),
+            TotalFinalGrandTotal = MoqaysaCalculationService.Round2(agg?.TotalFinalGrandTotal ?? 0m),
+            FinalGrandTotal = MoqaysaCalculationService.Round2(agg?.TotalFinalGrandTotal ?? 0m)
+        };
+
+        var items = totalCount == 0
+            ? new List<MoqaysaDetailedItemViewModel>()
+            : await ProjectMoqaysatDetailed(query.OrderByDescending(m => m.MoqaysaId))
+                .Skip((safePage - 1) * safePageSize)
+                .Take(safePageSize)
+                .ToListAsync(ct);
+
+        int totalPages = totalCount <= 0 ? 1 : (int)Math.Ceiling(totalCount / (double)safePageSize);
+
+        return new MoqaysatDetailedReportViewModel
+        {
+            Totals = totals,
+            Items = items,
+            TotalCount = totalCount,
+            Page = safePage,
+            PageSize = safePageSize,
+            TotalPages = totalPages
+        };
+    }
+
+    private IQueryable<Entities.Moqaysa> BuildMoqaysatDetailedQuery(MoqaysatDetailedFilterDto filter, string? search)
+    {
         var query = _context.Moqaysat
-            .Include(m => m.Customer)
-                .ThenInclude(c => c!.Account)
+            .AsNoTracking()
             .Where(m => m.IsActive);
 
         if (filter.FromDate.HasValue) query = query.Where(m => m.CreatedAtUtc >= filter.FromDate.Value);
         if (filter.ToDate.HasValue) query = query.Where(m => m.CreatedAtUtc <= filter.ToDate.Value.AddDays(1));
         if (filter.CustomerId.HasValue) query = query.Where(m => m.CustomerId == filter.CustomerId.Value);
 
-        var list = await query.OrderByDescending(m => m.MoqaysaId).ToListAsync(ct);
-
-        var totals = new MoqaysatDetailedTotalsViewModel
+        if (!string.IsNullOrWhiteSpace(search))
         {
-            Count = list.Count,
-            TotalRawMaterials = MoqaysaCalculationService.Round2(list.Sum(m => m.RawMaterials)),
-            TotalMaterialProcessingFee = MoqaysaCalculationService.Round2(list.Sum(m => m.MaterialProcessingFee)),
-            TotalMaterials = MoqaysaCalculationService.Round2(list.Sum(m => m.TotalMaterials)),
-            TotalWorkerWages = MoqaysaCalculationService.Round2(list.Sum(m => m.TotalWorkerWages)),
-            TotalMachineCosts = MoqaysaCalculationService.Round2(list.Sum(m => m.TotalMachineCosts)),
-            TotalAdminExpenses = MoqaysaCalculationService.Round2(list.Sum(m => m.AdminExpenses)),
-            TotalMarkupAmount = MoqaysaCalculationService.Round2(list.Sum(m => m.MarkupAmount)),
-            TotalMinistryOfFinanceFee = MoqaysaCalculationService.Round2(list.Sum(m => m.MinistryOfFinanceFee)),
-            TotalWorkersSyndicateFund = MoqaysaCalculationService.Round2(list.Sum(m => m.WorkersSyndicateFund)),
-            TotalOtherAmount = MoqaysaCalculationService.Round2(list.Sum(m => m.OtherAmount)),
-            TotalVatAmount = MoqaysaCalculationService.Round2(list.Sum(m => m.VatAmount)),
-            TotalFinalGrandTotal = MoqaysaCalculationService.Round2(list.Sum(m => m.FinalGrandTotal)),
-            FinalGrandTotal = MoqaysaCalculationService.Round2(list.Sum(m => m.FinalGrandTotal))
-        };
+            string trimmed = search.Trim();
+            string ascii = Helpers.ArabicDigits.NormalizeToAscii(trimmed);
+            query = query.Where(m =>
+                m.JobOrderNumber.Contains(trimmed) ||
+                m.JobOrderNumber.Contains(ascii) ||
+                (m.Customer != null && (m.Customer.CustomerNameAr.Contains(trimmed) ||
+                    (m.Customer.Account != null && m.Customer.Account.AccountNameAr.Contains(trimmed)))));
+        }
 
-        var items = list.Select(m => new MoqaysaDetailedItemViewModel
+        return query;
+    }
+
+    private static IQueryable<MoqaysaDetailedItemViewModel> ProjectMoqaysatDetailed(IQueryable<Entities.Moqaysa> query)
+    {
+        return query.Select(m => new MoqaysaDetailedItemViewModel
         {
             MoqaysaId = m.MoqaysaId,
             JobOrderNumber = m.JobOrderNumber,
-            CustomerNameAr = m.Customer?.CustomerNameAr ?? "غير محدد",
-            AccountNameAr = m.Customer?.Account?.AccountNameAr ?? "",
+            CustomerNameAr = m.Customer != null ? m.Customer.CustomerNameAr : "غير محدد",
+            AccountNameAr = m.Customer != null && m.Customer.Account != null ? m.Customer.Account.AccountNameAr : "",
             RawMaterials = m.RawMaterials,
             MaterialProcessingFee = m.MaterialProcessingFee,
             TotalMaterials = m.TotalMaterials,
@@ -193,13 +378,7 @@ public class ReportsService : IReportsService
             IsIncludedInTasweya = m.IsIncludedInTasweya,
             IsPaid = m.IsPaid,
             CreatedAtUtc = m.CreatedAtUtc
-        }).ToList();
-
-        return new MoqaysatDetailedReportViewModel
-        {
-            Totals = totals,
-            Items = items
-        };
+        });
     }
 
     public async Task<List<PaymentOrderRegisterItemViewModel>> GetPaymentOrdersRegisterAsync(PaymentOrdersRegisterFilterDto filter, CancellationToken ct = default)

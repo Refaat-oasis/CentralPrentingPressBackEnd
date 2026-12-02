@@ -222,33 +222,39 @@ public class PaymentOrderService : IPaymentOrderService
         bool activeOnly = false,
         CancellationToken ct = default)
     {
-        var query = _context.PaymentOrders
-            .IgnoreQueryFilters()
-            .AsNoTracking()
-            .Include(p => p.Account)
-            .Include(p => p.Customer)
-            .Include(p => p.TasweyaLinks)
-            .AsQueryable();
-
-        if (accountId.HasValue) query = query.Where(p => p.AccountId == accountId.Value);
-        if (customerId.HasValue) query = query.Where(p => p.CustomerId == customerId.Value);
-        if (status.HasValue) query = query.Where(p => p.Status == status.Value);
-        if (isConfirmed.HasValue) query = query.Where(p => p.IsConfirmed == isConfirmed.Value);
-        if (activeOnly) query = query.Where(p => p.IsActive);
-
-        var list = await query
+        var rows = await BuildBasePaymentOrderQuery(accountId, customerId, status, isConfirmed, activeOnly, null)
             .OrderByDescending(p => p.PaymentOrderId)
+            .Select(p => new
+            {
+                p.PaymentOrderId,
+                p.PaymentOrderNumber,
+                p.PaymentDate,
+                p.AccountId,
+                AccountNameAr = p.Account != null ? p.Account.AccountNameAr : "غير محدد",
+                p.CustomerId,
+                CustomerNameAr = p.Customer != null ? p.Customer.CustomerNameAr : "مجموعة عملاء",
+                p.TotalPaidAmount,
+                p.TotalAmountInWordsAr,
+                p.Status,
+                p.IsConfirmed,
+                p.ConfirmedAtUtc,
+                p.ConfirmedByUserId,
+                p.Notes,
+                p.IsActive,
+                LinkedTasweyatCount = p.TasweyaLinks.Count,
+                p.CreatedAtUtc
+            })
             .ToListAsync(ct);
 
-        return list.Select(p => new PaymentOrderSummaryViewModel
+        return rows.Select(p => new PaymentOrderSummaryViewModel
         {
             PaymentOrderId = p.PaymentOrderId,
             PaymentOrderNumber = p.PaymentOrderNumber,
             PaymentDate = p.PaymentDate,
             AccountId = p.AccountId,
-            AccountNameAr = p.Account != null ? p.Account.AccountNameAr : "غير محدد",
+            AccountNameAr = p.AccountNameAr,
             CustomerId = p.CustomerId,
-            CustomerNameAr = p.Customer != null ? p.Customer.CustomerNameAr : "مجموعة عملاء",
+            CustomerNameAr = p.CustomerNameAr,
             TotalPaidAmount = p.TotalPaidAmount,
             TotalAmountInWordsAr = p.TotalAmountInWordsAr,
             Status = p.Status,
@@ -258,9 +264,121 @@ public class PaymentOrderService : IPaymentOrderService
             ConfirmedByUserId = p.ConfirmedByUserId,
             Notes = p.Notes,
             IsActive = p.IsActive,
-            LinkedTasweyatCount = p.TasweyaLinks.Count,
+            LinkedTasweyatCount = p.LinkedTasweyatCount,
             CreatedAtUtc = p.CreatedAtUtc
         }).ToList();
+    }
+
+    public async Task<PagedResultViewModel<PaymentOrderSummaryViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? accountId = null,
+        int? customerId = null,
+        PaymentOrderStatus? status = null,
+        bool? isConfirmed = null,
+        bool activeOnly = false,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = BuildBasePaymentOrderQuery(accountId, customerId, status, isConfirmed, activeOnly, search);
+        int activeCount = await baseQuery.CountAsync(p => p.IsActive, ct);
+        int inactiveCount = await baseQuery.CountAsync(p => !p.IsActive, ct);
+
+        var filteredQuery = isActive.HasValue
+            ? baseQuery.Where(p => p.IsActive == isActive.Value)
+            : baseQuery;
+
+        int totalCount = isActive.HasValue
+            ? (isActive.Value ? activeCount : inactiveCount)
+            : activeCount + inactiveCount;
+
+        var rows = await filteredQuery
+            .OrderByDescending(p => p.PaymentOrderId)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .Select(p => new
+            {
+                p.PaymentOrderId,
+                p.PaymentOrderNumber,
+                p.PaymentDate,
+                p.AccountId,
+                AccountNameAr = p.Account != null ? p.Account.AccountNameAr : "غير محدد",
+                p.CustomerId,
+                CustomerNameAr = p.Customer != null ? p.Customer.CustomerNameAr : "مجموعة عملاء",
+                p.TotalPaidAmount,
+                p.TotalAmountInWordsAr,
+                p.Status,
+                p.IsConfirmed,
+                p.ConfirmedAtUtc,
+                p.ConfirmedByUserId,
+                p.Notes,
+                p.IsActive,
+                LinkedTasweyatCount = p.TasweyaLinks.Count,
+                p.CreatedAtUtc
+            })
+            .ToListAsync(ct);
+
+        var items = rows.Select(p => new PaymentOrderSummaryViewModel
+        {
+            PaymentOrderId = p.PaymentOrderId,
+            PaymentOrderNumber = p.PaymentOrderNumber,
+            PaymentDate = p.PaymentDate,
+            AccountId = p.AccountId,
+            AccountNameAr = p.AccountNameAr,
+            CustomerId = p.CustomerId,
+            CustomerNameAr = p.CustomerNameAr,
+            TotalPaidAmount = p.TotalPaidAmount,
+            TotalAmountInWordsAr = p.TotalAmountInWordsAr,
+            Status = p.Status,
+            StatusTextAr = GetStatusTextAr(p.Status),
+            IsConfirmed = p.IsConfirmed,
+            ConfirmedAtUtc = p.ConfirmedAtUtc,
+            ConfirmedByUserId = p.ConfirmedByUserId,
+            Notes = p.Notes,
+            IsActive = p.IsActive,
+            LinkedTasweyatCount = p.LinkedTasweyatCount,
+            CreatedAtUtc = p.CreatedAtUtc
+        }).ToList();
+
+        return PagedResultViewModel<PaymentOrderSummaryViewModel>.Create(items, totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private IQueryable<PaymentOrder> BuildBasePaymentOrderQuery(
+        int? accountId,
+        int? customerId,
+        PaymentOrderStatus? status,
+        bool? isConfirmed,
+        bool activeOnly,
+        string? search)
+    {
+        var query = _context.PaymentOrders
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (accountId.HasValue) query = query.Where(p => p.AccountId == accountId.Value);
+        if (customerId.HasValue) query = query.Where(p => p.CustomerId == customerId.Value);
+        if (status.HasValue) query = query.Where(p => p.Status == status.Value);
+        if (isConfirmed.HasValue) query = query.Where(p => p.IsConfirmed == isConfirmed.Value);
+        if (activeOnly) query = query.Where(p => p.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            string ascii = ArabicDigits.NormalizeToAscii(trimmed);
+            query = query.Where(p =>
+                p.PaymentOrderNumber.Contains(trimmed) ||
+                p.PaymentOrderNumber.Contains(ascii) ||
+                (p.Notes != null && p.Notes.Contains(trimmed)) ||
+                (p.Account != null && p.Account.AccountNameAr.Contains(trimmed)) ||
+                (p.Customer != null && p.Customer.CustomerNameAr.Contains(trimmed)));
+        }
+
+        return query;
     }
 
     public async Task<PaymentOrderDetailViewModel?> GetByIdAsync(int id, CancellationToken ct = default)

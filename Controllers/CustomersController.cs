@@ -23,10 +23,20 @@ public class CustomersController : ControllerBase
     }
 
     [HttpGet("accounts")]
-    public async Task<ActionResult<List<AccountViewModel>>> GetAccounts(
+    public async Task<IActionResult> GetAccounts(
         [FromQuery] bool includeInactive = false,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _customerService.GetPagedAccountsAsync(page ?? 1, pageSize ?? 10, search, isActive, includeInactive, ct);
+            return Ok(paged);
+        }
+
         var accounts = await _customerService.GetAllAccountsAsync(!includeInactive, ct);
         return Ok(accounts);
     }
@@ -104,11 +114,21 @@ public class CustomersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<CustomerViewModel>>> GetAll(
+    public async Task<IActionResult> GetAll(
         [FromQuery] int? accountId,
         [FromQuery] bool activeOnly = false,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _customerService.GetPagedCustomersAsync(page ?? 1, pageSize ?? 10, search, isActive, accountId, activeOnly, ct);
+            return Ok(paged);
+        }
+
         var list = await _customerService.GetAllCustomersAsync(activeOnly, ct);
         if (accountId.HasValue)
         {

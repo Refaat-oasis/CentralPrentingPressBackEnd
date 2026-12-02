@@ -183,6 +183,59 @@ public class TasweyaService : ITasweyaService
         bool activeOnly = false,
         CancellationToken ct = default)
     {
+        var query = BuildBaseTasweyaQuery(accountId, customerId, isPaid, activeOnly, null);
+        var items = await query
+            .AsSplitQuery()
+            .OrderByDescending(t => t.TasweyaId)
+            .ToListAsync(ct);
+
+        return await MapTasweyaSummariesAsync(items, ct);
+    }
+
+    public async Task<PagedResultViewModel<TasweyaSummaryViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? accountId = null,
+        int? customerId = null,
+        bool? isPaid = null,
+        bool activeOnly = false,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = BuildBaseTasweyaQuery(accountId, customerId, isPaid, activeOnly, search);
+        int activeCount = await baseQuery.CountAsync(t => t.IsActive, ct);
+        int inactiveCount = await baseQuery.CountAsync(t => !t.IsActive, ct);
+
+        var filteredQuery = isActive.HasValue
+            ? baseQuery.Where(t => t.IsActive == isActive.Value)
+            : baseQuery;
+
+        int totalCount = isActive.HasValue
+            ? (isActive.Value ? activeCount : inactiveCount)
+            : activeCount + inactiveCount;
+
+        var items = await filteredQuery
+            .AsSplitQuery()
+            .OrderByDescending(t => t.TasweyaId)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        var mapped = await MapTasweyaSummariesAsync(items, ct);
+        return PagedResultViewModel<TasweyaSummaryViewModel>.Create(mapped, totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private IQueryable<Tasweya> BuildBaseTasweyaQuery(
+        int? accountId,
+        int? customerId,
+        bool? isPaid,
+        bool activeOnly,
+        string? search)
+    {
         var query = _context.Tasweyat
             .IgnoreQueryFilters()
             .AsNoTracking()
@@ -209,9 +262,25 @@ public class TasweyaService : ITasweyaService
         if (isPaid.HasValue) query = query.Where(t => t.IsPaid == isPaid.Value);
         if (activeOnly) query = query.Where(t => t.IsActive);
 
-        var items = await query
-            .OrderByDescending(t => t.TasweyaId)
-            .ToListAsync(ct);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            string ascii = Helpers.ArabicDigits.NormalizeToAscii(trimmed);
+            query = query.Where(t =>
+                t.SettlementNumber.Contains(trimmed) ||
+                t.SettlementNumber.Contains(ascii) ||
+                (t.ClaimNumber != null && (t.ClaimNumber.Contains(trimmed) || t.ClaimNumber.Contains(ascii))) ||
+                (t.JobOrderNumbersText != null && (t.JobOrderNumbersText.Contains(trimmed) || t.JobOrderNumbersText.Contains(ascii))) ||
+                (t.Customer != null && t.Customer.CustomerNameAr.Contains(trimmed)) ||
+                (t.Account != null && t.Account.AccountNameAr.Contains(trimmed)));
+        }
+
+        return query;
+    }
+
+    private async Task<List<TasweyaSummaryViewModel>> MapTasweyaSummariesAsync(List<Tasweya> items, CancellationToken ct)
+    {
+        if (items.Count == 0) return new List<TasweyaSummaryViewModel>();
 
         var linkedMoqaysaIds = items
             .SelectMany(t => t.MoqaysaLinks.Select(ml => ml.MoqaysaId))

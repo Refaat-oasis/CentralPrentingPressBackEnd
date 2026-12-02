@@ -23,10 +23,20 @@ public class MachineriesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<MachineryViewModel>>> GetAll(
+    public async Task<IActionResult> GetAll(
         [FromQuery] bool activeOnly = false,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _machineryService.GetPagedAsync(page ?? 1, pageSize ?? 10, search, isActive, activeOnly, ct);
+            return Ok(paged);
+        }
+
         var list = await _machineryService.GetAllAsync(activeOnly, ct);
         return Ok(list);
     }

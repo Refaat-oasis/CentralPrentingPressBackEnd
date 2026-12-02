@@ -27,8 +27,20 @@ public class AdminUsersController : ControllerBase
 
     [HttpGet]
     [PermissionAuthorize("EMPLOYEES", "CanAccess")]
-    public async Task<IActionResult> GetAllEmployees(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAllEmployees(
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
+        [FromQuery] int? jobTitleId = null,
+        CancellationToken cancellationToken = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _adminUserService.GetPagedEmployeesAsync(page ?? 1, pageSize ?? 10, search, isActive, jobTitleId, cancellationToken);
+            return Ok(paged);
+        }
+
         var users = await _adminUserService.GetAllEmployeesAsync(cancellationToken);
         return Ok(users);
     }

@@ -1,17 +1,17 @@
-# Graph Report - CentralPrentingPressBackEnd  (2026-12-01)
+# Graph Report - CentralPrentingPressBackEnd  (2026-12-02)
 
 ## Corpus Check
-- 234 files · ~86,585 words
+- 234 files · ~89,834 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .docx# 1, .config 1)
 
 ## Summary
-- 2336 nodes · 5453 edges · 129 communities (100 shown, 29 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 336 edges (avg confidence: 0.85)
+- 2384 nodes · 5673 edges · 130 communities (108 shown, 22 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 358 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8defaa95`
+- Built from commit: `ca40b9b6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,7 +24,7 @@
 - AuditBacklogViewModel
 - DateTime
 - AdminUserService
-- AccountViewModel
+- CustomerViewModel
 - MoqaysaCalculationResult
 - List
 - CentralPress.API.ViewModels
@@ -32,7 +32,7 @@
 - MoqaysaSummaryViewModel
 - CentralPress.API.Services
 - MoqaysaCalculationResultViewModel
-- MachineriesController
+- PermissionAuthorize
 - PaperCuttingCalculationResultViewModel
 - TasweyaUnsettledMoqaysaViewModel
 - MaterialViewModel
@@ -43,14 +43,14 @@
 - CentralPress.API.Data
 - FormulaConfigViewModel
 - Tasweya
-- system_componentmodel_dataannotations
-- Program.cs
+- CentralPress.API.DTOs
+- CentralPress.API.Common
 - MoqaysaSaveDto
 - UnpaidTasweyaViewModel
-- CentralPress.API.DTOs
+- UpdateFormulaConfigDto
 - ApplicationDbContext
 - RolePermission
-- TokenService
+- DocxTemplateFiller
 - ApplicationUser
 - CustomerSummaryViewModel
 - MoqaysaCalculationInput
@@ -58,25 +58,24 @@
 - TasweyaSummaryViewModel
 - AuthService
 - TasweyaCreateResultViewModel
-- DocxTemplateFiller.Fill
 - MoqaysaCalculationRequestDto
 - PaymentOrderService
 - PermissionAuthorizeAttribute
 - ApplicationDbContext.OnModelCreating
-- MaterialsController.ToggleActive
-- TasweyaService
+- MoqaysatDetailedTotalsViewModel
+- DateOnly
 - MoqaysaService
 - PdfExportService.cs
 - AccountSummaryViewModel
 - AuditBacklog
 - Customer
 - RefreshToken
-- Task
+- JobTitleService
 - PaymentOrderOperationResultViewModel
-- CustomerViewModel
+- AuthController.Login
 - PdfConverter
 - DateTime
-- CentralPress.API.Documents
+- TasweyaPrintData
 - MoqaysaMachineryItem
 - TasweyaCalculatedTotals
 - ModulePermissionViewModel
@@ -86,15 +85,15 @@
 - MoqaysaAccountShareViewModel
 - MoqaysaMachineryItemViewModel
 - PaymentOrderRegisterItemViewModel
-- TasweyaController
+- Task
 - DocumentService
 - CreateMultiAccountTasweyaDto
 - MoqaysaAccountShare
 - TasweyaMoqaysaItemViewModel
-- HangfireJobItemViewModel
-- HttpPost
+- HangfireStatsViewModel
+- AuthController
 - PaymentOrderTasweyaLinkViewModel
-- CustomerDto
+- AuthController.RefreshToken
 - UserPermissionOverride
 - http
 - BudgetValidationResultViewModel
@@ -102,18 +101,18 @@
 - CreatePaymentOrderDto
 - CreateTasweyaDto
 - UpdatePaymentOrderDto
-- DbInitializer.InitializeAsync
+- TokenService
 - MoqaysaMaterialItemViewModel
 - UserPermissionOverrideViewModel
 - CreateEmployeeDto
 - MachineryItemInputDto
-- UpdateTasweyaDto
+- EmployeeDetailViewModel
 - PaymentOrderTasweyaLink
 - AuditBacklogQueryDto
 - PaymentOrderStatus
 - ITafqeetService.ToWords
-- TafqeetService
-- AccountSaveDto
+- EmployeeSummaryViewModel
+- HangfireJobItemViewModel
 - ModuleEffectivePermissionViewModel
 - PagedResultViewModel
 - CustomerTasweyaSummaryViewModel
@@ -126,31 +125,33 @@
 - CancellationToken
 - UpdateEmployeeDto
 - AccountEntity
-- TasweyaMoqaysaLink
+- ReportsService
 - ArabicTlvQrHelper.GenerateTlvBase64
-- TasweyaAccountShareViewModel
+- TasweyaService
 - OperationStatusViewModel
 - AuthTokenViewModel
 - PaginationRequestDto
 - README.md
-- JobTitle
-- VerifyResetCodeDto
-- PdfMerger.cs
-- MoqaysatDetailedFilterDto
-- MaterialItemInputDto
+- CentralPress.API.Documents
+- SystemModule
+- UpdatePaymentOrderStatusDto
+- SuperAdminService
+- MoqaysatDetailedReportViewModel
+- CustomerMoqaysaSummaryViewModel
 - IAuditLogService.LogStatusTransitionAsync
-- CancelPaymentOrderDto
+- AuthController.ChangePassword
+- IReportsService.GetPaymentOrdersRegisterAsync
 
 ## God Nodes (most connected - your core abstractions)
 1. `CentralPress.API.ViewModels` - 89 edges
 2. `CentralPress.API.DTOs` - 78 edges
-3. `MoqaysaDetailViewModel` - 66 edges
-4. `Moqaysa` - 65 edges
+3. `Moqaysa` - 67 edges
+4. `MoqaysaDetailViewModel` - 66 edges
 5. `ApplicationDbContext` - 63 edges
 6. `CentralPress.API.Services` - 59 edges
-7. `Tasweya` - 47 edges
-8. `MoqaysaSummaryViewModel` - 44 edges
-9. `PaymentOrder` - 43 edges
+7. `Tasweya` - 49 edges
+8. `MoqaysaSummaryViewModel` - 46 edges
+9. `PaymentOrder` - 44 edges
 10. `MoqaysaCalculationResult` - 43 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -158,8 +159,8 @@
   Controllers/AdminUsersController.cs → Services/IEmailService.cs
 - `DocumentsController` --references--> `DocumentService`  [EXTRACTED]
   Controllers/DocumentsController.cs → Documents/DocumentService.cs
-- `JobTitlesController` --references--> `IJobTitleService`  [EXTRACTED]
-  Controllers/JobTitlesController.cs → Services/IJobTitleService.cs
+- `FormulaConfigsController` --references--> `IFormulaConfigService`  [EXTRACTED]
+  Controllers/FormulaConfigsController.cs → Services/IFormulaConfigService.cs
 - `MoqaysaController` --references--> `IMoqaysaService`  [EXTRACTED]
   Controllers/MoqaysaController.cs → Services/IMoqaysaService.cs
 - `MoqaysaController` --references--> `IPaperCuttingCalculationService`  [EXTRACTED]
@@ -168,18 +169,18 @@
 ## Import Cycles
 - None detected.
 
-## Communities (129 total, 29 thin omitted)
+## Communities (130 total, 22 thin omitted)
 
 ### Community 0 - "IActionResult"
-Cohesion: 0.10
-Nodes (4): DocumentsController, JobTitlesController, MoqaysaController, SuperAdminController
+Cohesion: 0.13
+Nodes (3): DocumentsController, PaymentOrdersController, SuperAdminController
 
 ### Community 2 - "MoqaysaDetailViewModel"
 Cohesion: 0.04
 Nodes (52): MoqaysaDetailViewModel, AccountCode, AccountShares, AdminExpenses, AdminExpensesPercent, ApplyAdminExpenses, ApplyMarkup, ApplyOther (+44 more)
 
 ### Community 3 - "MachineryViewModel"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (38): MachineryDto, DepreciationHourlyRate, DisplayOrder, IsActive, MachineOperatingHourlyFee, MachineryId, MachineryNameAr, MaintenanceHourlyRate (+30 more)
 
 ### Community 4 - "Moqaysa"
@@ -187,56 +188,56 @@ Cohesion: 0.04
 Nodes (47): Moqaysa, AccountShares, AdminExpenses, ApplyAdminExpenses, ApplyMarkup, ApplyOther, ApplyVat, AreMachineryHoursLinked (+39 more)
 
 ### Community 5 - "AuditBacklogViewModel"
-Cohesion: 0.05
-Nodes (39): AuditBacklogViewModel, ActionType, AuditId, EmployeeName, EntityName, ErrorMessage, IpAddress, IsSuccess (+31 more)
+Cohesion: 0.12
+Nodes (17): AuditBacklogViewModel, ActionType, AuditId, EmployeeName, EntityName, ErrorMessage, IpAddress, IsSuccess (+9 more)
 
 ### Community 6 - "DateTime"
 Cohesion: 0.10
 Nodes (10): InitialCreate, M1_DatabaseConstraintsAndRefreshTokens, M2_MachineryMaintenanceAndCostingOverhead, M3_PaymentOrdersBudgetAndTasweyaConstraints, M4_MoqaysatJobOrderNumberNonUnique, AddSessionAndMoqaysaUpdates, M5_TasweyaSettlementNumberNonUnique, M6_MoqaysaAccountShares (+2 more)
 
 ### Community 7 - "AdminUserService"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (5): AdminUsersController, SaveOverridesDto, Overrides, AdminUserService, IAdminUserService
 
-### Community 8 - "AccountViewModel"
-Cohesion: 0.20
-Nodes (8): CustomerService, AccountViewModel, AccountCode, AccountId, AccountNameAr, BudgetCeiling, DebitHeaderTextAr, IsActive
+### Community 8 - "CustomerViewModel"
+Cohesion: 0.05
+Nodes (38): AccountSaveDto, AccountCode, AccountId, AccountNameAr, BudgetCeiling, DebitHeaderTextAr, IsActive, CustomerDto (+30 more)
 
 ### Community 9 - "MoqaysaCalculationResult"
 Cohesion: 0.05
 Nodes (41): MoqaysaCalculationResult, AdminExpenses, AdminExpensesPercent, ApplyAdminExpenses, ApplyMarkup, ApplyOther, ApplyVat, FilmsProcessingFee (+33 more)
 
-### Community 10 - "List"
-Cohesion: 0.07
-Nodes (12): DocumentBundleRequest, FormulaConfigsController, ReportsController, CustomerSummaryFilterDto, AccountId, CustomerId, PaymentOrdersRegisterFilterDto, AccountId (+4 more)
-
 ### Community 12 - "MoqaysaDetailedItemViewModel"
-Cohesion: 0.05
-Nodes (38): MoqaysaDetailedItemViewModel, AccountNameAr, AdminExpenses, CreatedAtUtc, CustomerNameAr, FinalGrandTotal, IsIncludedInTasweya, IsPaid (+30 more)
+Cohesion: 0.10
+Nodes (20): MoqaysaDetailedItemViewModel, AccountNameAr, AdminExpenses, CreatedAtUtc, CustomerNameAr, FinalGrandTotal, IsIncludedInTasweya, IsPaid (+12 more)
 
 ### Community 13 - "MoqaysaSummaryViewModel"
 Cohesion: 0.05
 Nodes (38): MoqaysaSummaryViewModel, AccountCode, AccountShares, AdminExpenses, ApplyOther, ApplyVat, CreatedAtUtc, CustomerId (+30 more)
 
 ### Community 14 - "CentralPress.API.Services"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (4): CentralPress.API.Filters, CentralPress.API.Controllers, CentralPress.API.Middleware, CentralPress.API.Services
 
 ### Community 15 - "MoqaysaCalculationResultViewModel"
 Cohesion: 0.06
 Nodes (35): MoqaysaCalculationResultViewModel, AdminExpenses, AdminExpensesPercent, ApplyAdminExpenses, ApplyMarkup, ApplyOther, ApplyVat, FilmsProcessingFee (+27 more)
 
+### Community 16 - "PermissionAuthorize"
+Cohesion: 0.14
+Nodes (4): FormulaConfigsController, MoqaysaController, ReportsController, TasweyaController
+
 ### Community 17 - "PaperCuttingCalculationResultViewModel"
 Cohesion: 0.07
-Nodes (28): PaperCuttingCalculationRequestDto, CutItemHeightMm, CutItemWidthMm, ParentSheetHeightMm, ParentSheetWidthMm, RequiredItemCopies, RunSpoilagePercent, SetupSpoilageSheets (+20 more)
+Nodes (30): PaperCuttingCalculationRequestDto, CutItemHeightMm, CutItemWidthMm, ParentSheetHeightMm, ParentSheetWidthMm, RequiredItemCopies, RunSpoilagePercent, SetupSpoilageSheets (+22 more)
 
 ### Community 18 - "TasweyaUnsettledMoqaysaViewModel"
 Cohesion: 0.06
 Nodes (33): TasweyaUnsettledMoqaysaViewModel, AccountId, AccountNameAr, AccountShares, AdminExpenses, ApplyMarkup, ApplyOther, ApplyVat (+25 more)
 
 ### Community 19 - "MaterialViewModel"
-Cohesion: 0.13
-Nodes (15): MaterialDto, CategoryAr, IsActive, MaterialId, MaterialNameAr, StandardUnitPrice, UnitNameAr, MaterialService (+7 more)
+Cohesion: 0.11
+Nodes (17): MaterialsController, MaterialDto, CategoryAr, IsActive, MaterialId, MaterialNameAr, StandardUnitPrice, UnitNameAr (+9 more)
 
 ### Community 20 - "PaymentOrderDetailViewModel"
 Cohesion: 0.06
@@ -258,9 +259,13 @@ Nodes (23): CostingFormulaConfig, AllowedOptionsCsv, DefaultPercentage, FieldKey
 Cohesion: 0.07
 Nodes (29): Tasweya, Account, AccountId, AdminExpensesSum, ClaimNumber, CreatedAtUtc, CreatedByUserId, Customer (+21 more)
 
-### Community 28 - "Program.cs"
+### Community 27 - "CentralPress.API.DTOs"
 Cohesion: 0.08
-Nodes (4): PermissionActions, PermissionModules, CentralPress.API.Common, Program
+Nodes (5): CentralPress.API.Entities, CentralPress.API.DTOs, ModuleEffectivePermissionDto, TestSmtpRequestDto, RecipientEmail
+
+### Community 28 - "CentralPress.API.Common"
+Cohesion: 0.33
+Nodes (3): PermissionActions, PermissionModules, CentralPress.API.Common
 
 ### Community 29 - "MoqaysaSaveDto"
 Cohesion: 0.08
@@ -270,25 +275,25 @@ Nodes (24): MoqaysaAccountShareDto, AccountId, SharePercentage, MoqaysaSaveDto, 
 Cohesion: 0.08
 Nodes (25): UnpaidTasweyaViewModel, AccountId, AccountNameAr, AdminExpensesSum, ClaimNumber, CreatedAtUtc, CustomerId, CustomerNameAr (+17 more)
 
-### Community 31 - "CentralPress.API.DTOs"
-Cohesion: 0.06
-Nodes (15): CentralPress.API.DTOs, ModuleEffectivePermissionDto, RefreshTokenRequestDto, RefreshToken, RevokeTokenRequestDto, RefreshToken, TestSmtpRequestDto, RecipientEmail (+7 more)
+### Community 31 - "UpdateFormulaConfigDto"
+Cohesion: 0.40
+Nodes (5): UpdateFormulaConfigDto, AllowedOptionsCsv, DefaultPercentage, FormulaConfigId, WorkersFundBaseMode
 
 ### Community 32 - "ApplicationDbContext"
 Cohesion: 0.09
 Nodes (20): ApplicationDbContext, Accounts, AuditBacklogs, CostingFormulaConfigs, Customers, JobTitles, Machineries, Materials (+12 more)
 
 ### Community 33 - "RolePermission"
-Cohesion: 0.20
-Nodes (10): RolePermission, CanAccess, CanCreate, CanToggleActive, CanUpdate, JobTitle, JobTitleId, Module (+2 more)
+Cohesion: 0.12
+Nodes (17): JobTitle, Description, IsActive, JobTitleId, RolePermissions, TitleNameAr, Users, RolePermission (+9 more)
 
 ### Community 35 - "ApplicationUser"
 Cohesion: 0.11
 Nodes (17): ApplicationUser, CreatedAtUtc, CurrentSessionId, EmployeeCode, FullName, IsActive, JobTitle, JobTitleId (+9 more)
 
 ### Community 36 - "CustomerSummaryViewModel"
-Cohesion: 0.10
-Nodes (20): CustomerMoqaysaSummaryViewModel, CreatedAtUtc, FinalGrandTotal, IsIncludedInTasweya, IsPaid, JobOrderNumber, MoqaysaId, CustomerSummaryViewModel (+12 more)
+Cohesion: 0.15
+Nodes (13): CustomerSummaryViewModel, AccountId, AccountNameAr, CustomerId, CustomerNameAr, Moqaysat, MoqaysatCount, PaidTasweyatCount (+5 more)
 
 ### Community 37 - "MoqaysaCalculationInput"
 Cohesion: 0.11
@@ -299,20 +304,20 @@ Cohesion: 0.11
 Nodes (19): PaymentOrderSummaryViewModel, AccountId, AccountNameAr, ConfirmedAtUtc, ConfirmedByUserId, CreatedAtUtc, CustomerId, CustomerNameAr (+11 more)
 
 ### Community 39 - "TasweyaSummaryViewModel"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (19): TasweyaSummaryViewModel, AccountId, AccountNameAr, ActivePaymentOrderId, ActivePaymentOrderNumber, ClaimNumber, CreatedAtUtc, CustomerId (+11 more)
 
 ### Community 40 - "AuthService"
-Cohesion: 0.14
-Nodes (8): ForgotPasswordDto, Email, ResetPasswordDto, Code, Email, NewPassword, AuthService, PermissionService
+Cohesion: 0.22
+Nodes (6): ForgotPasswordDto, Email, VerifyResetCodeDto, Code, Email, AuthService
 
 ### Community 41 - "TasweyaCreateResultViewModel"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (17): BatchTasweyaCreateResultViewModel, CreatedCount, Items, Message, TasweyaCreateResultViewModel, AccountId, AccountNameAr, Message (+9 more)
 
 ### Community 43 - "MoqaysaCalculationRequestDto"
-Cohesion: 0.12
-Nodes (17): MoqaysaCalculationRequestDto, ApplyAdminExpenses, ApplyMarkup, ApplyOther, ApplyVat, FilmsProcessingFee, MachineryItems, MaterialItems (+9 more)
+Cohesion: 0.09
+Nodes (22): MaterialItemInputDto, MaterialId, MaterialNameSnapshot, Quantity, UnitPrice, MoqaysaCalculationRequestDto, ApplyAdminExpenses, ApplyMarkup (+14 more)
 
 ### Community 45 - "PermissionAuthorizeAttribute"
 Cohesion: 0.22
@@ -322,9 +327,13 @@ Nodes (4): PermissionConstants, PermissionAuthorizeAttribute, ActionType, Module
 Cohesion: 0.13
 Nodes (15): Material, IsActive, MaterialId, MaterialNameAr, UnitNameAr, MoqaysaMaterialItem, ItemId, Material (+7 more)
 
-### Community 48 - "TasweyaService"
-Cohesion: 0.24
-Nodes (3): FinancialYearHelper, FinancialYearInfo, TasweyaService
+### Community 47 - "MoqaysatDetailedTotalsViewModel"
+Cohesion: 0.12
+Nodes (15): MoqaysatDetailedTotalsViewModel, Count, FinalGrandTotal, TotalAdminExpenses, TotalFinalGrandTotal, TotalMachineCosts, TotalMarkupAmount, TotalMaterialProcessingFee (+7 more)
+
+### Community 48 - "DateOnly"
+Cohesion: 0.13
+Nodes (16): UpdateTasweyaDto, AccountId, ClaimNumber, CustomerId, MoqaysaIds, OverrideMarkupPercent, SettlementDate, SettlementNumber (+8 more)
 
 ### Community 51 - "AccountSummaryViewModel"
 Cohesion: 0.13
@@ -335,32 +344,32 @@ Cohesion: 0.06
 Nodes (22): AuditBacklog, ActionType, AuditId, EmployeeName, EntityName, ErrorMessage, IpAddress, IsSuccess (+14 more)
 
 ### Community 53 - "Customer"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (14): Customer, Account, AccountId, Address, BudgetCeiling, CustomerId, CustomerNameAr, Email (+6 more)
 
 ### Community 54 - "RefreshToken"
 Cohesion: 0.14
 Nodes (14): RefreshToken, CreatedAtUtc, CreatedByIp, ExpiresAtUtc, Id, IsActive, IsExpired, IsRevoked (+6 more)
 
-### Community 55 - "Task"
-Cohesion: 0.08
-Nodes (6): JobTitleDto, Description, TitleNameAr, IJobTitleService, IMoqaysaService, JobTitleService
+### Community 55 - "JobTitleService"
+Cohesion: 0.11
+Nodes (6): JobTitlesController, JobTitleDto, Description, TitleNameAr, IJobTitleService, JobTitleService
 
 ### Community 56 - "PaymentOrderOperationResultViewModel"
-Cohesion: 0.29
-Nodes (7): PaymentOrderOperationResultViewModel, Message, PaymentOrderId, RemainingBudget, Status, Success, TotalPaidAmount
+Cohesion: 0.15
+Nodes (10): CancelPaymentOrderDto, Reason, IPaymentOrderService, PaymentOrderOperationResultViewModel, Message, PaymentOrderId, RemainingBudget, Status (+2 more)
 
-### Community 57 - "CustomerViewModel"
-Cohesion: 0.14
-Nodes (13): CustomerViewModel, AccountCode, AccountId, AccountNameAr, Address, BudgetCeiling, CustomerId, CustomerNameAr (+5 more)
+### Community 57 - "AuthController.Login"
+Cohesion: 0.23
+Nodes (8): LoginDto, Identifier, Password, LoginResponseViewModel, Permissions, RefreshToken, Token, User
 
 ### Community 58 - "PdfConverter"
 Cohesion: 0.14
 Nodes (7): DocumentOptions, PdfTimeoutSeconds, ProfileFolder, SofficePath, TemplatesFolder, LibreOfficeWarmService, PdfConverter
 
-### Community 60 - "CentralPress.API.Documents"
-Cohesion: 0.11
-Nodes (6): CentralPress.API.Documents, IAmountInWords, MoqaysaTokens, PrintDataException, TafqeetAmountInWords, TasweyaTokens
+### Community 60 - "TasweyaPrintData"
+Cohesion: 0.18
+Nodes (5): AccountLine, IAmountInWords, PrintDataException, TafqeetAmountInWords, TasweyaPrintData
 
 ### Community 61 - "MoqaysaMachineryItem"
 Cohesion: 0.15
@@ -379,12 +388,12 @@ Cohesion: 0.12
 Nodes (16): CentralPress.API, net9.0, DocumentFormat.OpenXml (3.1.1), Hangfire.AspNetCore (1.8.17), Hangfire.Core (1.8.17), Hangfire.MemoryStorage (1.8.1.1), Hangfire.SqlServer (1.8.17), Microsoft.AspNetCore.Authentication.JwtBearer (9.0.2) (+8 more)
 
 ### Community 65 - "EfPrintDataSource.LoadTasweyaAsync"
-Cohesion: 0.24
-Nodes (7): AccountLine, EfPrintDataSource, IPrintDataSource, MachineryLine, MaterialLine, MoqaysaPrintData, TasweyaPrintData
+Cohesion: 0.25
+Nodes (5): EfPrintDataSource, IPrintDataSource, MachineryLine, MaterialLine, MoqaysaPrintData
 
 ### Community 66 - "UserProfileViewModel"
-Cohesion: 0.10
-Nodes (18): LoginDto, Identifier, Password, LoginResponseViewModel, Permissions, RefreshToken, Token, User (+10 more)
+Cohesion: 0.15
+Nodes (12): UpdateProfileDto, FullName, UserProfileViewModel, Email, EmployeeCode, FullName, Id, IsDeveloper (+4 more)
 
 ### Community 67 - "MoqaysaAccountShareViewModel"
 Cohesion: 0.17
@@ -411,28 +420,28 @@ Cohesion: 0.18
 Nodes (11): MoqaysaAccountShare, Account, AccountId, AllocatedAmount, IsIncludedInTasweya, IsPaid, Moqaysa, MoqaysaId (+3 more)
 
 ### Community 74 - "TasweyaMoqaysaItemViewModel"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (9): TasweyaMoqaysaItemViewModel, AllocatedAmount, ApplyVat, FinalGrandTotal, JobOrderNumber, LinkId, MoqaysaId, SharePercentage (+1 more)
 
-### Community 75 - "HangfireJobItemViewModel"
-Cohesion: 0.07
-Nodes (24): ISuperAdminService, SuperAdminService, HangfireJobItemViewModel, CreatedAtUtc, ErrorMessage, JobId, JobType, LastStateChangedAtUtc (+16 more)
+### Community 75 - "HangfireStatsViewModel"
+Cohesion: 0.16
+Nodes (11): HangfireOverviewViewModel, Jobs, Stats, HangfireStatsViewModel, Deleted, Enqueued, Failed, Processing (+3 more)
 
-### Community 76 - "HttpPost"
-Cohesion: 0.11
-Nodes (7): AuthController, ChangePasswordDto, CurrentPassword, NewPassword, UpdateProfileDto, FullName, IAuthService
+### Community 76 - "AuthController"
+Cohesion: 0.18
+Nodes (4): AuthController, RevokeTokenRequestDto, RefreshToken, IAuthService
 
 ### Community 77 - "PaymentOrderTasweyaLinkViewModel"
 Cohesion: 0.18
 Nodes (11): PaymentOrderTasweyaLinkViewModel, ClaimNumber, CustomerNameAr, IsActive, JobOrderNumbersText, PaymentLinkId, PaymentOrderId, SettlementDate (+3 more)
 
-### Community 78 - "CustomerDto"
-Cohesion: 0.18
-Nodes (10): CustomerDto, AccountId, Address, BudgetCeiling, CustomerId, CustomerNameAr, Email, IsActive (+2 more)
+### Community 78 - "AuthController.RefreshToken"
+Cohesion: 0.20
+Nodes (6): RefreshTokenRequestDto, RefreshToken, ResetPasswordDto, Code, Email, NewPassword
 
 ### Community 79 - "UserPermissionOverride"
-Cohesion: 0.12
-Nodes (17): SystemModule, IsActive, ModuleId, ModuleKey, ModuleNameAr, RolePermissions, UserOverrides, UserPermissionOverride (+9 more)
+Cohesion: 0.20
+Nodes (10): UserPermissionOverride, CanAccess, CanCreate, CanToggleActive, CanUpdate, Module, ModuleId, OverrideId (+2 more)
 
 ### Community 80 - "http"
 Cohesion: 0.20
@@ -443,16 +452,20 @@ Cohesion: 0.25
 Nodes (7): BudgetValidationResultViewModel, BudgetCeiling, IsValid, Message, RemainingBudget, RequestedAmount, TotalAllocated
 
 ### Community 83 - "CreatePaymentOrderDto"
-Cohesion: 0.25
+Cohesion: 0.22
 Nodes (8): CreatePaymentOrderDto, AccountId, ConfirmImmediately, CustomerId, Notes, PaymentDate, PaymentOrderNumber, TasweyaIds
 
 ### Community 84 - "CreateTasweyaDto"
-Cohesion: 0.22
+Cohesion: 0.25
 Nodes (8): CreateTasweyaDto, AccountId, ClaimNumber, CustomerId, MoqaysaIds, OverrideMarkupPercent, SettlementDate, SettlementNumber
 
 ### Community 85 - "UpdatePaymentOrderDto"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (7): UpdatePaymentOrderDto, AccountId, CustomerId, Notes, PaymentDate, PaymentOrderNumber, TasweyaIds
+
+### Community 86 - "TokenService"
+Cohesion: 0.12
+Nodes (4): DbInitializer, UserSessionValidationMiddleware, PermissionService, TokenService
 
 ### Community 87 - "MoqaysaMaterialItemViewModel"
 Cohesion: 0.22
@@ -463,40 +476,48 @@ Cohesion: 0.22
 Nodes (8): UserPermissionOverrideViewModel, CanAccess, CanCreate, CanToggleActive, CanUpdate, ModuleId, OverrideId, UserId
 
 ### Community 90 - "CreateEmployeeDto"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (7): CreateEmployeeDto, DummyPassword, Email, EmployeeCode, FullName, JobTitleId, PhotoUrl
 
 ### Community 91 - "MachineryItemInputDto"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (7): MachineryItemInputDto, Hours, MachineHourlyRateSnapshot, MachineHours, MachineryId, MachineryNameSnapshot, WorkerHourlyRateSnapshot
 
-### Community 92 - "UpdateTasweyaDto"
-Cohesion: 0.25
-Nodes (8): UpdateTasweyaDto, AccountId, ClaimNumber, CustomerId, MoqaysaIds, OverrideMarkupPercent, SettlementDate, SettlementNumber
+### Community 92 - "EmployeeDetailViewModel"
+Cohesion: 0.18
+Nodes (11): EmployeeDetailViewModel, CreatedAtUtc, Email, EmployeeCode, FullName, Id, IsActive, JobTitleId (+3 more)
 
 ### Community 93 - "PaymentOrderTasweyaLink"
 Cohesion: 0.25
 Nodes (8): PaymentOrderTasweyaLink, IsActive, PaymentLinkId, PaymentOrder, PaymentOrderId, SnapshotTasweyaAmount, Tasweya, TasweyaId
 
 ### Community 94 - "AuditBacklogQueryDto"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (9): AuditBacklogQueryDto, ActionType, FromDateUtc, ModuleName, Page, PageSize, Search, Status (+1 more)
 
 ### Community 95 - "PaymentOrderStatus"
-Cohesion: 0.14
-Nodes (12): UpdatePaymentOrderStatusDto, NewStatus, Notes, Reason, Status, PaymentOrderStatus, Approved, Cancelled (+4 more)
+Cohesion: 0.18
+Nodes (7): PaymentOrderStatus, Approved, Cancelled, Draft, Paid, Rejected, UnderReview
 
-### Community 98 - "AccountSaveDto"
-Cohesion: 0.25
-Nodes (7): AccountSaveDto, AccountCode, AccountId, AccountNameAr, BudgetCeiling, DebitHeaderTextAr, IsActive
+### Community 96 - "ITafqeetService.ToWords"
+Cohesion: 0.21
+Nodes (3): ArabicTafqeetService, ITafqeetService, TafqeetService
+
+### Community 97 - "EmployeeSummaryViewModel"
+Cohesion: 0.18
+Nodes (11): EmployeeSummaryViewModel, CreatedAtUtc, Email, EmployeeCode, FullName, Id, IsActive, JobTitleId (+3 more)
+
+### Community 98 - "HangfireJobItemViewModel"
+Cohesion: 0.18
+Nodes (11): HangfireJobItemViewModel, CreatedAtUtc, ErrorMessage, JobId, JobType, LastStateChangedAtUtc, NextExecutionUtc, RecipientEmail (+3 more)
 
 ### Community 99 - "ModuleEffectivePermissionViewModel"
 Cohesion: 0.25
 Nodes (7): ModuleEffectivePermissionViewModel, CanAccess, CanCreate, CanToggleActive, CanUpdate, ModuleKey, ModuleNameAr
 
 ### Community 100 - "PagedResultViewModel"
-Cohesion: 0.33
-Nodes (6): PagedResultViewModel, Items, Page, PageSize, TotalCount, TotalPages
+Cohesion: 0.15
+Nodes (8): PagedResultViewModel, ActiveCount, InactiveCount, Items, Page, PageSize, TotalCount, TotalPages
 
 ### Community 101 - "CustomerTasweyaSummaryViewModel"
 Cohesion: 0.25
@@ -524,71 +545,83 @@ Nodes (6): JobTitleSummaryViewModel, Description, EmployeesCount, IsActive, JobT
 
 ### Community 108 - "CancellationToken"
 Cohesion: 0.09
-Nodes (4): CustomersController, PaymentOrdersController, ICustomerService, IPaymentOrderService
+Nodes (4): CustomersController, MachineriesController, ICustomerService, IMachineryService
 
 ### Community 109 - "UpdateEmployeeDto"
-Cohesion: 0.29
+Cohesion: 0.33
 Nodes (6): UpdateEmployeeDto, Email, EmployeeCode, FullName, JobTitleId, PhotoUrl
 
 ### Community 110 - "AccountEntity"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (10): AccountEntity, AccountCode, AccountId, AccountNameAr, BudgetCeiling, Customers, DebitHeaderTextAr, IsActive (+2 more)
 
-### Community 111 - "TasweyaMoqaysaLink"
-Cohesion: 0.33
-Nodes (6): TasweyaMoqaysaLink, LinkId, Moqaysa, MoqaysaId, Tasweya, TasweyaId
+### Community 111 - "ReportsService"
+Cohesion: 0.36
+Nodes (4): CustomerSummaryFilterDto, AccountId, CustomerId, ReportsService
 
-### Community 113 - "TasweyaAccountShareViewModel"
-Cohesion: 0.33
-Nodes (5): TasweyaAccountShareViewModel, AccountId, AccountNameAr, AllocatedAmount, SharePercentage
+### Community 113 - "TasweyaService"
+Cohesion: 0.19
+Nodes (6): TasweyaService, TasweyaAccountShareViewModel, AccountId, AccountNameAr, AllocatedAmount, SharePercentage
 
 ### Community 114 - "OperationStatusViewModel"
 Cohesion: 0.40
 Nodes (4): OperationStatusViewModel, Data, Message, Success
 
 ### Community 115 - "AuthTokenViewModel"
-Cohesion: 0.31
-Nodes (4): AuthTokenViewModel, AccessToken, ExpiresAtUtc, RefreshToken
+Cohesion: 0.23
+Nodes (5): ITokenService, AuthTokenViewModel, AccessToken, ExpiresAtUtc, RefreshToken
 
 ### Community 116 - "PaginationRequestDto"
 Cohesion: 0.50
 Nodes (3): PaginationRequestDto, Page, PageSize
 
-### Community 120 - "JobTitle"
+### Community 119 - "CentralPress.API.Documents"
+Cohesion: 0.10
+Nodes (4): CentralPress.API.Documents, MoqaysaTokens, PdfMerger, TasweyaTokens
+
+### Community 120 - "SystemModule"
 Cohesion: 0.25
-Nodes (7): JobTitle, Description, IsActive, JobTitleId, RolePermissions, TitleNameAr, Users
+Nodes (7): SystemModule, IsActive, ModuleId, ModuleKey, ModuleNameAr, RolePermissions, UserOverrides
 
-### Community 123 - "VerifyResetCodeDto"
+### Community 123 - "UpdatePaymentOrderStatusDto"
+Cohesion: 0.29
+Nodes (5): UpdatePaymentOrderStatusDto, NewStatus, Notes, Reason, Status
+
+### Community 125 - "MoqaysatDetailedReportViewModel"
+Cohesion: 0.15
+Nodes (12): MoqaysatDetailedFilterDto, CustomerId, FromDate, ToDate, IReportsService, MoqaysatDetailedReportViewModel, Items, Page (+4 more)
+
+### Community 126 - "CustomerMoqaysaSummaryViewModel"
+Cohesion: 0.29
+Nodes (7): CustomerMoqaysaSummaryViewModel, CreatedAtUtc, FinalGrandTotal, IsIncludedInTasweya, IsPaid, JobOrderNumber, MoqaysaId
+
+### Community 128 - "AuthController.ChangePassword"
+Cohesion: 0.47
+Nodes (3): ChangePasswordDto, CurrentPassword, NewPassword
+
+### Community 129 - "IReportsService.GetPaymentOrdersRegisterAsync"
 Cohesion: 0.40
-Nodes (3): VerifyResetCodeDto, Code, Email
-
-### Community 125 - "MoqaysatDetailedFilterDto"
-Cohesion: 0.50
-Nodes (4): MoqaysatDetailedFilterDto, CustomerId, FromDate, ToDate
-
-### Community 126 - "MaterialItemInputDto"
-Cohesion: 0.33
-Nodes (5): MaterialItemInputDto, MaterialId, MaterialNameSnapshot, Quantity, UnitPrice
+Nodes (3): PaymentOrdersRegisterFilterDto, AccountId, IsConfirmed
 
 ## Knowledge Gaps
-- **1181 isolated node(s):** `net9.0`, `Microsoft.AspNetCore.Authentication.JwtBearer (9.0.2)`, `Microsoft.AspNetCore.Identity.EntityFrameworkCore (9.0.2)`, `Microsoft.EntityFrameworkCore.Design (9.0.2)`, `Microsoft.EntityFrameworkCore.SqlServer (9.0.2)` (+1176 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1282 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1187 isolated node(s):** `net9.0`, `Microsoft.AspNetCore.Authentication.JwtBearer (9.0.2)`, `Microsoft.AspNetCore.Identity.EntityFrameworkCore (9.0.2)`, `Microsoft.EntityFrameworkCore.Design (9.0.2)`, `Microsoft.EntityFrameworkCore.SqlServer (9.0.2)` (+1182 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1289 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ApplicationDbContext` connect `ApplicationDbContext` to `MachineryViewModel`, `Moqaysa`, `AdminUserService`, `AccountViewModel`, `List`, `MaterialViewModel`, `CentralPress.API.Data`, `PaymentOrder`, `FormulaConfigViewModel`, `Tasweya`, `RolePermission`, `TokenService`, `ApplicationUser`, `AuthService`, `PaymentOrderService`, `ApplicationDbContext.OnModelCreating`, `TasweyaService`, `MoqaysaService`, `AuditBacklog`, `Customer`, `RefreshToken`, `Task`, `MoqaysaMachineryItem`, `EfPrintDataSource.LoadTasweyaAsync`, `MoqaysaAccountShare`, `HangfireJobItemViewModel`, `UserPermissionOverride`, `DbInitializer.InitializeAsync`, `PaymentOrderTasweyaLink`, `AccountEntity`, `TasweyaMoqaysaLink`, `JobTitle`, `IAuditLogService.LogStatusTransitionAsync`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Why does `ApplicationDbContext` connect `ApplicationDbContext` to `MachineryViewModel`, `Moqaysa`, `AdminUserService`, `CustomerViewModel`, `MaterialViewModel`, `CentralPress.API.Data`, `PaymentOrder`, `FormulaConfigViewModel`, `Tasweya`, `RolePermission`, `ApplicationUser`, `AuthService`, `PaymentOrderService`, `ApplicationDbContext.OnModelCreating`, `DateOnly`, `MoqaysaService`, `AuditBacklog`, `Customer`, `RefreshToken`, `JobTitleService`, `MoqaysaMachineryItem`, `EfPrintDataSource.LoadTasweyaAsync`, `MoqaysaAccountShare`, `UserPermissionOverride`, `TokenService`, `PaymentOrderTasweyaLink`, `AccountEntity`, `ReportsService`, `TasweyaService`, `SystemModule`, `SuperAdminService`, `IAuditLogService.LogStatusTransitionAsync`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **What connects `net9.0`, `Microsoft.AspNetCore.Authentication.JwtBearer (9.0.2)`, `Microsoft.AspNetCore.Identity.EntityFrameworkCore (9.0.2)` to the rest of the system?**
-  _1181 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1187 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `IActionResult` be split into smaller, more focused modules?**
-  _Cohesion score 0.10159651669085631 - nodes in this community are weakly interconnected._
-- **Why does `Tasweya` connect `Tasweya` to `ApplicationDbContext`, `WordExportService`, `DateTime`, `PaymentOrderService`, `AccountEntity`, `ApplicationDbContext.OnModelCreating`, `TasweyaMoqaysaLink`, `TasweyaService`, `PdfExportService`, `Customer`, `JobTitle`, `system_componentmodel_dataannotations`, `PaymentOrderTasweyaLink`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+  _Cohesion score 0.13174603174603175 - nodes in this community are weakly interconnected._
+- **Why does `Tasweya` connect `Tasweya` to `ApplicationDbContext`, `WordExportService`, `TasweyaSummaryViewModel`, `DateTime`, `PaymentOrderService`, `AccountEntity`, `ApplicationDbContext.OnModelCreating`, `DateOnly`, `TasweyaService`, `PdfExportService`, `Customer`, `SystemModule`, `CentralPress.API.DTOs`, `PaymentOrderTasweyaLink`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Should `MoqaysaDetailViewModel` be split into smaller, more focused modules?**
   _Cohesion score 0.038461538461538464 - nodes in this community are weakly interconnected._
-- **Why does `MoqaysaSummaryViewModel` connect `MoqaysaSummaryViewModel` to `IActionResult`, `MoqaysaAccountShareViewModel`, `List`, `CentralPress.API.ViewModels`, `Task`, `DateTime`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `MoqaysaDetailViewModel` connect `MoqaysaDetailViewModel` to `MoqaysaAccountShareViewModel`, `MoqaysaMachineryItemViewModel`, `Task`, `CustomerViewModel`, `List`, `CentralPress.API.ViewModels`, `PermissionAuthorize`, `MoqaysaService`, `MoqaysaMaterialItemViewModel`, `DateTime`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Should `MachineryViewModel` be split into smaller, more focused modules?**
-  _Cohesion score 0.05365402405180388 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05603864734299517 - nodes in this community are weakly interconnected._
