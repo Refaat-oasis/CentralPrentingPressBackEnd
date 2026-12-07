@@ -112,6 +112,36 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         ClockSkew = TimeSpan.FromMinutes(1)
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnAuthenticationFailed = context =>
+        {
+            var logger = context.HttpContext.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("CentralPress.Auth.JwtBearer");
+            logger.LogWarning(context.Exception,
+                "JWT authentication failed for {Path} from {RemoteIp}",
+                context.Request.Path,
+                context.HttpContext.Connection.RemoteIpAddress);
+            return Task.CompletedTask;
+        },
+        OnChallenge = context =>
+        {
+            if (context.AuthenticateFailure == null &&
+                !context.Request.Headers.ContainsKey("Authorization"))
+            {
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("CentralPress.Auth.JwtBearer");
+                logger.LogWarning(
+                    "401 Challenge issued without Authorization header for {Path} from {RemoteIp} (Origin: {Origin})",
+                    context.Request.Path,
+                    context.HttpContext.Connection.RemoteIpAddress,
+                    context.Request.Headers.Origin.ToString());
+            }
+            return Task.CompletedTask;
+        }
+    };
 });
 
 // 4. Policy-Based Authorization (HIGH-06, LOW-01)
