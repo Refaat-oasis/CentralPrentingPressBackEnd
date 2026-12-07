@@ -1,8 +1,8 @@
 {
   "CentralPress.API.csproj": {
-    "mtime": 1795905440.361766,
-    "seen": 1796137212.9516768,
-    "ast_hash": "54ea55ebc8ad1fd08e784287043e4211",
+    "mtime": 1796661552.1369364,
+    "seen": 1796661892.0155735,
+    "ast_hash": "d29b212b7530c5cb2cadb8462538a979",
     "semantic_hash": ""
   },
   "CentralPress.slnx": {
@@ -30,15 +30,15 @@
     "semantic_hash": ""
   },
   "Controllers/AdminUsersController.cs": {
-    "mtime": 1796202826.7818196,
-    "seen": 1796203966.0777855,
-    "ast_hash": "6bbf8f504c6ad75873a6641d74eff38b",
+    "mtime": 1796661610.6938686,
+    "seen": 1796661892.016572,
+    "ast_hash": "2085c72c4e64b8181837c05bbda12bff",
     "semantic_hash": ""
   },
   "Controllers/AuthController.cs": {
-    "mtime": 1795905440.3724313,
-    "seen": 1796137212.952676,
-    "ast_hash": "4ade7a9fdafa5e5cdf8f60907f1b98da",
+    "mtime": 1796661634.492248,
+    "seen": 1796661892.016572,
+    "ast_hash": "022b8b091731a7843f99117d7ecbc13f",
     "semantic_hash": ""
   },
   "Controllers/CustomersController.cs": {
@@ -72,8 +72,8 @@
     "semantic_hash": ""
   },
   "Controllers/MaterialsController.cs": {
-    "mtime": 1796203074.0479567,
-    "seen": 1796203966.0777855,
+    "mtime": 1796203974.9446106,
+    "seen": 1796661892.0175717,
     "ast_hash": "a67e46b33c2e1d7d9c078ec33d6695f7",
     "semantic_hash": ""
   },
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "Program.cs": {
-    "mtime": 1796061637.5452645,
-    "seen": 1796137212.98634,
-    "ast_hash": "650fc665fb0bfb7ac6f76b1161533547",
+    "mtime": 1796661634.6922448,
+    "seen": 1796661892.0431945,
+    "ast_hash": "cc16593e8c422a25cc73d9c5e3a7b321",
     "semantic_hash": ""
   },
   "Properties/launchSettings.json": {
@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "Services/AdminUserService.cs": {
-    "mtime": 1796202870.4781625,
-    "seen": 1796203966.1118681,
-    "ast_hash": "e02f2aff415fa8657837ee142e4807aa",
+    "mtime": 1796661610.2301335,
+    "seen": 1796661892.0431945,
+    "ast_hash": "b5219efbca37f232e185277bf1755a17",
     "semantic_hash": ""
   },
   "Services/ArabicTafqeetService.cs": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "Services/EmailService.cs": {
-    "mtime": 1795905440.5565746,
-    "seen": 1796137212.9873393,
-    "ast_hash": "f85e3b8816833279829d8875b91396ae",
+    "mtime": 1796661837.4506085,
+    "seen": 1796661892.0441947,
+    "ast_hash": "b89491a6bf1c990390ad5926925c3076",
     "semantic_hash": ""
   },
   "Services/FormulaConfigService.cs": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "Services/IAdminUserService.cs": {
-    "mtime": 1796202824.7420957,
-    "seen": 1796203966.1118681,
-    "ast_hash": "51eb54982f75a151d45374b33efec5c7",
+    "mtime": 1796661610.081421,
+    "seen": 1796661892.0441947,
+    "ast_hash": "3ecfdcabe000cc62d93e0d79c7afcff7",
     "semantic_hash": ""
   },
   "Services/IAuditLogService.cs": {
@@ -1278,15 +1278,15 @@
     "semantic_hash": ""
   },
   "appsettings.Production.template.json": {
-    "mtime": 1796137218.1628766,
-    "seen": 1796203966.1277032,
-    "ast_hash": "ea41c45cf18afd3f67888638f1f7f0bb",
+    "mtime": 1796661624.5238693,
+    "seen": 1796661892.0622346,
+    "ast_hash": "138e5588fec30e90c651255d8be6c0bc",
     "semantic_hash": ""
   },
   "appsettings.example.json": {
-    "mtime": 1795905440.7194688,
-    "seen": 1796137213.0120997,
-    "ast_hash": "10fcdefc2e833f35af5d947950def30e",
+    "mtime": 1796661624.047526,
+    "seen": 1796661892.0622346,
+    "ast_hash": "cd17403ec4308bb26716f43dd79e1ebb",
     "semantic_hash": ""
   },
   "dotnet-tools.json": {
@@ -1401,6 +1401,12 @@
     "mtime": 1796059040.5396316,
     "seen": 1796137213.001384,
     "ast_hash": "b1ba6f57ad49b2009cda29cd108fc0af",
+    "semantic_hash": ""
+  },
+  "Services/EmailResolvedSettings.cs": {
+    "mtime": 1796661623.750625,
+    "seen": 1796661892.0441947,
+    "ast_hash": "015bf07259aca49aa2e69f3e55a993d2",
     "semantic_hash": ""
   }
 }

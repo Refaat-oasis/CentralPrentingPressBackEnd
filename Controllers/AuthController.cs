@@ -40,12 +40,15 @@ public class AuthController : ControllerBase
         bool requireHttps = Request.IsHttps ||
             (!_environment.IsDevelopment() && _configuration.GetValue<bool>("Security:RequireHttps", true));
 
+        string pathBase = Request.PathBase.HasValue ? Request.PathBase.Value!.TrimEnd('/') : string.Empty;
+        string cookiePath = $"{pathBase}/api/auth";
+
         return new CookieOptions
         {
             HttpOnly = true,
             Secure = requireHttps,
             SameSite = SameSiteMode.Lax,
-            Path = "/api/auth",
+            Path = cookiePath,
             Expires = expires ?? DateTimeOffset.UtcNow.AddDays(7)
         };
     }

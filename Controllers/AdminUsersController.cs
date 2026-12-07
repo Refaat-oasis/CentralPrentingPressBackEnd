@@ -58,11 +58,11 @@ public class AdminUsersController : ControllerBase
     [PermissionAuthorize("EMPLOYEES", "CanCreate")]
     public async Task<IActionResult> CreateEmployee([FromBody] CreateEmployeeDto dto, CancellationToken cancellationToken)
     {
-        var (succeeded, message, employee) = await _adminUserService.CreateEmployeeAsync(dto, cancellationToken);
+        var (succeeded, message, employee, emailSent, emailError) = await _adminUserService.CreateEmployeeAsync(dto, cancellationToken);
         if (!succeeded)
             return BadRequest(new { message });
 
-        return Ok(new { message, employee });
+        return Ok(new { message, employee, emailSent, emailError });
     }
 
     [HttpPut("{id}")]
@@ -133,9 +133,9 @@ public class AdminUsersController : ControllerBase
         if (string.IsNullOrWhiteSpace(recipient))
             return BadRequest(new { message = "يرجى تحديد بريد إلكتروني صالح لإرسال اختبار SMTP" });
 
-        var (success, message, _) = await _emailService.TestSmtpConnectionAsync(recipient);
+        var (success, message, details) = await _emailService.TestSmtpConnectionAsync(recipient);
         if (!success)
-            return BadRequest(new { message });
+            return BadRequest(new { message, details });
 
         return Ok(new { message });
     }
