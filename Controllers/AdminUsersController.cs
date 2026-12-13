@@ -27,8 +27,20 @@ public class AdminUsersController : ControllerBase
 
     [HttpGet]
     [PermissionAuthorize("EMPLOYEES", "CanAccess")]
-    public async Task<IActionResult> GetAllEmployees(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAllEmployees(
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
+        [FromQuery] int? jobTitleId = null,
+        CancellationToken cancellationToken = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _adminUserService.GetPagedEmployeesAsync(page ?? 1, pageSize ?? 10, search, isActive, jobTitleId, cancellationToken);
+            return Ok(paged);
+        }
+
         var users = await _adminUserService.GetAllEmployeesAsync(cancellationToken);
         return Ok(users);
     }
@@ -46,11 +58,11 @@ public class AdminUsersController : ControllerBase
     [PermissionAuthorize("EMPLOYEES", "CanCreate")]
     public async Task<IActionResult> CreateEmployee([FromBody] CreateEmployeeDto dto, CancellationToken cancellationToken)
     {
-        var (succeeded, message, employee) = await _adminUserService.CreateEmployeeAsync(dto, cancellationToken);
+        var (succeeded, message, employee, emailSent, emailError) = await _adminUserService.CreateEmployeeAsync(dto, cancellationToken);
         if (!succeeded)
             return BadRequest(new { message });
 
-        return Ok(new { message, employee });
+        return Ok(new { message, employee, emailSent, emailError });
     }
 
     [HttpPut("{id}")]
@@ -121,9 +133,9 @@ public class AdminUsersController : ControllerBase
         if (string.IsNullOrWhiteSpace(recipient))
             return BadRequest(new { message = "يرجى تحديد بريد إلكتروني صالح لإرسال اختبار SMTP" });
 
-        var (success, message, _) = await _emailService.TestSmtpConnectionAsync(recipient);
+        var (success, message, details) = await _emailService.TestSmtpConnectionAsync(recipient);
         if (!success)
-            return BadRequest(new { message });
+            return BadRequest(new { message, details });
 
         return Ok(new { message });
     }

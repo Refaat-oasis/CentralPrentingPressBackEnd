@@ -23,11 +23,7 @@ public class MaterialService : IMaterialService
 
     public async Task<List<MaterialViewModel>> GetAllAsync(bool activeOnly = false, CancellationToken ct = default)
     {
-        var query = _context.Materials.IgnoreQueryFilters().AsQueryable();
-        if (activeOnly)
-            query = query.Where(m => m.IsActive);
-
-        var list = await query.ToListAsync(ct);
+        var list = await BuildBaseMaterialQuery(activeOnly, null, null).ToListAsync(ct);
 
         // LOW-03: Culture-aware Arabic sorting (ar-EG)
         var culture = new CultureInfo("ar-EG");
@@ -37,6 +33,61 @@ public class MaterialService : IMaterialService
             .OrderBy(m => m.MaterialNameAr, comparer)
             .Select(MapToViewModel)
             .ToList();
+    }
+
+    public async Task<PagedResultViewModel<MaterialViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        bool activeOnly = false,
+        string? unitName = null,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = BuildBaseMaterialQuery(activeOnly, search, unitName);
+        int activeCount = await baseQuery.CountAsync(m => m.IsActive, ct);
+        int inactiveCount = await baseQuery.CountAsync(m => !m.IsActive, ct);
+
+        var filtered = isActive.HasValue ? baseQuery.Where(m => m.IsActive == isActive.Value) : baseQuery;
+        int totalCount = isActive.HasValue ? (isActive.Value ? activeCount : inactiveCount) : activeCount + inactiveCount;
+
+        var list = await filtered
+            .OrderBy(m => m.MaterialNameAr)
+            .ThenBy(m => m.MaterialId)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        return PagedResultViewModel<MaterialViewModel>.Create(list.Select(MapToViewModel).ToList(), totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private IQueryable<Material> BuildBaseMaterialQuery(bool activeOnly, string? search, string? unitName)
+    {
+        var query = _context.Materials
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (activeOnly) query = query.Where(m => m.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(unitName))
+        {
+            string trimmedUnit = unitName.Trim();
+            query = query.Where(m => m.UnitNameAr == trimmedUnit);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(m =>
+                m.MaterialNameAr.Contains(trimmed) ||
+                m.UnitNameAr.Contains(trimmed));
+        }
+
+        return query;
     }
 
     public async Task<MaterialViewModel?> GetByIdAsync(int id, CancellationToken ct = default)

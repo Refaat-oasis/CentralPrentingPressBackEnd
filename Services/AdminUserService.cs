@@ -39,21 +39,9 @@ public class AdminUserService : IAdminUserService
 
     public async Task<List<EmployeeSummaryViewModel>> GetAllEmployeesAsync(CancellationToken cancellationToken = default)
     {
-        var developerRoleId = await _context.Roles
-            .Where(r => r.NormalizedName == "DEVELOPER")
-            .Select(r => r.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+        var baseQuery = await BuildBaseEmployeesQueryAsync(null, null, cancellationToken);
 
-        var developerUserIds = developerRoleId != null
-            ? await _context.UserRoles
-                .Where(ur => ur.RoleId == developerRoleId)
-                .Select(ur => ur.UserId)
-                .ToListAsync(cancellationToken)
-            : new List<string>();
-
-        return await _context.Users
-            .Include(u => u.JobTitle)
-            .Where(u => u.EmployeeCode != "DEV001" && !developerUserIds.Contains(u.Id))
+        return await baseQuery
             .OrderBy(u => u.EmployeeCode)
             .Select(u => new EmployeeSummaryViewModel
             {
@@ -69,6 +57,87 @@ public class AdminUserService : IAdminUserService
                 CreatedAtUtc = u.CreatedAtUtc
             })
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<PagedResultViewModel<EmployeeSummaryViewModel>> GetPagedEmployeesAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? jobTitleId = null,
+        CancellationToken cancellationToken = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = await BuildBaseEmployeesQueryAsync(search, jobTitleId, cancellationToken);
+        int activeCount = await baseQuery.CountAsync(u => u.IsActive, cancellationToken);
+        int inactiveCount = await baseQuery.CountAsync(u => !u.IsActive, cancellationToken);
+
+        var filtered = isActive.HasValue ? baseQuery.Where(u => u.IsActive == isActive.Value) : baseQuery;
+        int totalCount = isActive.HasValue ? (isActive.Value ? activeCount : inactiveCount) : activeCount + inactiveCount;
+
+        var items = await filtered
+            .OrderBy(u => u.EmployeeCode)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .Select(u => new EmployeeSummaryViewModel
+            {
+                Id = u.Id,
+                EmployeeCode = u.EmployeeCode,
+                FullName = u.FullName,
+                Email = u.Email,
+                PhotoUrl = u.PhotoUrl,
+                JobTitleId = u.JobTitleId,
+                JobTitleName = u.JobTitle != null ? u.JobTitle.TitleNameAr : "غير محدد",
+                IsActive = u.IsActive,
+                MustChangePassword = u.MustChangePassword,
+                CreatedAtUtc = u.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return PagedResultViewModel<EmployeeSummaryViewModel>.Create(items, totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private async Task<IQueryable<ApplicationUser>> BuildBaseEmployeesQueryAsync(
+        string? search,
+        int? jobTitleId,
+        CancellationToken cancellationToken)
+    {
+        var developerRoleId = await _context.Roles
+            .AsNoTracking()
+            .Where(r => r.NormalizedName == "DEVELOPER")
+            .Select(r => r.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var developerUserIds = developerRoleId != null
+            ? await _context.UserRoles
+                .AsNoTracking()
+                .Where(ur => ur.RoleId == developerRoleId)
+                .Select(ur => ur.UserId)
+                .ToListAsync(cancellationToken)
+            : new List<string>();
+
+        var query = _context.Users
+            .AsNoTracking()
+            .Where(u => u.EmployeeCode != "DEV001" && !developerUserIds.Contains(u.Id));
+
+        if (jobTitleId.HasValue)
+        {
+            query = query.Where(u => u.JobTitleId == jobTitleId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(u =>
+                u.FullName.Contains(trimmed) ||
+                u.EmployeeCode.Contains(trimmed) ||
+                (u.Email != null && u.Email.Contains(trimmed)) ||
+                (u.JobTitle != null && u.JobTitle.TitleNameAr.Contains(trimmed)));
+        }
+
+        return query;
     }
 
     public async Task<EmployeeDetailViewModel?> GetEmployeeByIdAsync(string id, CancellationToken cancellationToken = default)
@@ -94,16 +163,16 @@ public class AdminUserService : IAdminUserService
         };
     }
 
-    public async Task<(bool Succeeded, string Message, EmployeeDetailViewModel? Employee)> CreateEmployeeAsync(CreateEmployeeDto dto, CancellationToken cancellationToken = default)
+    public async Task<(bool Succeeded, string Message, EmployeeDetailViewModel? Employee, bool EmailSent, string? EmailError)> CreateEmployeeAsync(CreateEmployeeDto dto, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(dto.EmployeeCode) || string.IsNullOrWhiteSpace(dto.FullName) || string.IsNullOrWhiteSpace(dto.Email))
-            return (false, "يرجى ملء كافة الحقول الأساسية (الكود، الاسم، البريد)", null);
+            return (false, "يرجى ملء كافة الحقول الأساسية (الكود، الاسم، البريد)", null, false, null);
 
         if (await _context.Users.AnyAsync(u => u.EmployeeCode == dto.EmployeeCode, cancellationToken))
-            return (false, "كود الموظف مستخدم بالفعل", null);
+            return (false, "كود الموظف مستخدم بالفعل", null, false, null);
 
         if (await _context.Users.AnyAsync(u => u.Email == dto.Email, cancellationToken))
-            return (false, "البريد الإلكتروني مستخدم بالفعل", null);
+            return (false, "البريد الإلكتروني مستخدم بالفعل", null, false, null);
 
         var user = new ApplicationUser
         {
@@ -124,16 +193,20 @@ public class AdminUserService : IAdminUserService
         var result = await _userManager.CreateAsync(user, passwordToSet);
         if (!result.Succeeded)
         {
-            return (false, string.Join(", ", result.Errors.Select(e => e.Description)), null);
+            return (false, string.Join(", ", result.Errors.Select(e => e.Description)), null, false, null);
         }
 
         // Assign default Employee role if no role assigned
         await _userManager.AddToRoleAsync(user, "Employee");
 
-        // Send invitation email cleanly and log failures without exposing secrets
+        // Send invitation email cleanly and report actual dispatch outcome without exposing secrets
+        bool emailSent = false;
+        string? emailError = null;
         try
         {
             var (sent, err) = await _emailService.SendNewUserInvitationCodeAsync(user.Email, user.FullName, user.EmployeeCode, passwordToSet);
+            emailSent = sent;
+            emailError = err;
             if (!sent)
             {
                 _logger.LogWarning("Invitation email dispatch failed for {Email}: {Error}", user.Email, err);
@@ -141,6 +214,7 @@ public class AdminUserService : IAdminUserService
         }
         catch (Exception ex)
         {
+            emailError = ex.Message;
             _logger.LogError(ex, "Unexpected exception sending invitation email for {Email}", user.Email);
         }
 
@@ -160,7 +234,11 @@ public class AdminUserService : IAdminUserService
             CreatedAtUtc = user.CreatedAtUtc
         };
 
-        return (true, "تمت إضافة الموظف بنجاح", vm);
+        string responseMessage = emailSent
+            ? "تمت إضافة الموظف بنجاح وإرسال كود الدخول المبدئي إلى بريده الإلكتروني"
+            : "تمت إضافة الموظف بنجاح ولكن تعذر إرسال البريد الإلكتروني. يمكنك استخدام زر إعادة الدعوة بعد التحقق من إعدادات SMTP.";
+
+        return (true, responseMessage, vm, emailSent, emailError);
     }
 
     public async Task<(bool Succeeded, string Message)> UpdateEmployeeAsync(string id, UpdateEmployeeDto dto, CancellationToken cancellationToken = default)

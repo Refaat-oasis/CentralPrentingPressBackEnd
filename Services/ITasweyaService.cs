@@ -21,6 +21,17 @@ public interface ITasweyaService
         bool activeOnly = false,
         CancellationToken ct = default);
 
+    Task<PagedResultViewModel<TasweyaSummaryViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? accountId = null,
+        int? customerId = null,
+        bool? isPaid = null,
+        bool activeOnly = false,
+        CancellationToken ct = default);
+
     Task<TasweyaDetailViewModel?> GetByIdAsync(int id, CancellationToken ct = default);
 
     Task<(bool Success, string Message, TasweyaCreateResultViewModel? Result)> CreateAsync(

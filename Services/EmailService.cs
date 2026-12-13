@@ -1,11 +1,15 @@
 using System;
+using System.Linq;
 using System.Net;
-using System.Net.Mail;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Hangfire;
+using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using MimeKit;
 
 namespace CentralPress.API.Services;
 
@@ -173,9 +177,9 @@ public class EmailService : IEmailService
 
     public async Task<(bool Success, string Message, string? Details)> TestSmtpConnectionAsync(string testRecipientEmail)
     {
-        var (_, host, _, _, _, senderEmail, _) = ResolveEmailSettings();
-        var safeHost = WebUtility.HtmlEncode(host);
-        var safeSenderEmail = WebUtility.HtmlEncode(senderEmail ?? "");
+        var settings = ResolveEmailSettings();
+        var safeHost = WebUtility.HtmlEncode(settings.Host);
+        var safeSenderEmail = WebUtility.HtmlEncode(settings.SenderEmail ?? "");
         var safeRecipient = WebUtility.HtmlEncode(testRecipientEmail);
 
         var subject = "مطبعة جامعة أسيوط - اختبار إرسال البريد الإلكتروني (SMTP Test)";
@@ -251,7 +255,7 @@ public class EmailService : IEmailService
         var (success, error) = await SendDirectSmtpAsync(testRecipientEmail, "مسؤول النظام", subject, bodyHtml);
         if (success)
         {
-            return (true, $"تم إرسال بريد الاختبار بنجاح إلى ({testRecipientEmail}) عبر خادم ({host})", null);
+            return (true, $"تم إرسال بريد الاختبار بنجاح إلى ({testRecipientEmail}) عبر خادم ({settings.Host}:{settings.Port})", null);
         }
         else
         {
@@ -286,7 +290,23 @@ public class EmailService : IEmailService
         return (success, error);
     }
 
-    private (bool IsConfigured, string Host, int Port, bool EnableSsl, string? UserName, string? SenderEmail, string SenderName) ResolveEmailSettings()
+    public static string NormalizeAppPassword(string? rawPassword)
+    {
+        if (string.IsNullOrWhiteSpace(rawPassword)) return string.Empty;
+        return string.Concat(rawPassword.Where(c => !char.IsWhiteSpace(c)));
+    }
+
+    public static SecureSocketOptions ResolveSocketOptions(int port, bool enableSsl, bool? useImplicitSsl)
+    {
+        bool implicitSsl = useImplicitSsl ?? (port == 465 && enableSsl);
+        if (implicitSsl)
+        {
+            return SecureSocketOptions.SslOnConnect;
+        }
+        return enableSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
+    }
+
+    public EmailResolvedSettings ResolveEmailSettings()
     {
         var rawEmail = _config["EmailSettings:Email"]
             ?? _config["EmailSettings:SenderEmail"]
@@ -305,7 +325,7 @@ public class EmailService : IEmailService
                 : "smtp.gmail.com");
 
         var portStr = _config["EmailSettings:Port"] ?? _config["SmtpSettings:Port"];
-        int port = 587;
+        int port = 465;
         if (!string.IsNullOrWhiteSpace(portStr) && int.TryParse(portStr, out var parsedPort) && parsedPort > 0)
         {
             port = parsedPort;
@@ -314,21 +334,39 @@ public class EmailService : IEmailService
         var sslStr = _config["EmailSettings:EnableSsl"] ?? _config["SmtpSettings:EnableSsl"];
         bool enableSsl = string.IsNullOrWhiteSpace(sslStr) || (bool.TryParse(sslStr, out var ssl) && ssl);
 
+        var implicitStr = _config["EmailSettings:UseImplicitSsl"] ?? _config["SmtpSettings:UseImplicitSsl"];
+        bool? explicitImplicit = !string.IsNullOrWhiteSpace(implicitStr) && bool.TryParse(implicitStr, out var parsedImplicit)
+            ? parsedImplicit
+            : null;
+
+        var authStr = _config["EmailSettings:EnableAuthentication"] ?? _config["SmtpSettings:EnableAuthentication"];
+        bool enableAuthentication = string.IsNullOrWhiteSpace(authStr) || (bool.TryParse(authStr, out var parsedAuth) && parsedAuth);
+
         var senderEmail = (!string.IsNullOrWhiteSpace(rawEmail) ? rawEmail : rawUserName)?.Trim();
         var userName = (!string.IsNullOrWhiteSpace(rawUserName) ? rawUserName : rawEmail)?.Trim();
         var senderName = _config["EmailSettings:SenderName"]
             ?? _config["SmtpSettings:SenderName"]
             ?? "مطبعة جامعة أسيوط المركزية";
 
-        var password = rawPassword?.Replace(" ", "").Trim();
+        var password = NormalizeAppPassword(rawPassword);
+        var socketOptions = ResolveSocketOptions(port, enableSsl, explicitImplicit);
+
         bool isConfigured = !string.IsNullOrWhiteSpace(host)
             && !string.IsNullOrWhiteSpace(senderEmail)
-            && !string.IsNullOrWhiteSpace(userName)
-            && !string.IsNullOrWhiteSpace(password)
             && !IsPlaceholder(senderEmail)
-            && !IsPlaceholder(password);
+            && (!enableAuthentication || (!string.IsNullOrWhiteSpace(userName) && !string.IsNullOrWhiteSpace(password) && !IsPlaceholder(password)));
 
-        return (isConfigured, host, port, enableSsl, userName, senderEmail, senderName);
+        return new EmailResolvedSettings(
+            isConfigured,
+            host,
+            port,
+            enableSsl,
+            socketOptions,
+            enableAuthentication,
+            userName,
+            senderEmail,
+            senderName,
+            password);
     }
 
     private static bool IsPlaceholder(string? value)
@@ -344,42 +382,40 @@ public class EmailService : IEmailService
     {
         try
         {
-            var (isConfigured, host, port, enableSsl, userName, senderEmail, senderName) = ResolveEmailSettings();
-            var rawPassword = _config["EmailSettings:AppPassword"]
-                ?? _config["EmailSettings:Password"]
-                ?? _config["SmtpSettings:AppPassword"]
-                ?? _config["SmtpSettings:Password"];
-            var password = rawPassword?.Replace(" ", "").Trim();
+            var settings = ResolveEmailSettings();
 
-            if (!isConfigured || string.IsNullOrWhiteSpace(senderEmail) || string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
+            if (!settings.IsConfigured || string.IsNullOrWhiteSpace(settings.SenderEmail))
             {
                 _logger.LogWarning("[SMTP SKIPPED] Incomplete EmailSettings/SmtpSettings configuration.");
-                return (false, "إعدادات بريد Gmail (Email / AppPassword) غير مكتملة في appsettings.json.");
+                return (false, "إعدادات البريد الإلكتروني (Gmail AppPassword / Host / Port) غير مكتملة في إعدادات الخادم.");
             }
 
-            using var client = new SmtpClient(host, port)
-            {
-                DeliveryMethod = SmtpDeliveryMethod.Network,
-                UseDefaultCredentials = false,
-                EnableSsl = enableSsl,
-                Credentials = new NetworkCredential(userName, password),
-                Timeout = 15000
-            };
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(settings.SenderName, settings.SenderEmail));
+            message.To.Add(new MailboxAddress(string.IsNullOrWhiteSpace(recipientName) ? recipientEmail : recipientName, recipientEmail));
+            message.Subject = subject;
+            message.Body = new BodyBuilder { HtmlBody = htmlContent }.ToMessageBody();
 
-            var message = new MailMessage
-            {
-                From = new MailAddress(senderEmail, senderName, Encoding.UTF8),
-                Subject = subject,
-                Body = htmlContent,
-                IsBodyHtml = true,
-                SubjectEncoding = Encoding.UTF8,
-                BodyEncoding = Encoding.UTF8
-            };
-            message.To.Add(new MailAddress(recipientEmail, recipientName, Encoding.UTF8));
+            using var client = new SmtpClient();
+            client.Timeout = 12000;
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12));
 
-            await client.SendMailAsync(message);
-            _logger.LogInformation("[SMTP SUCCESS] Email successfully dispatched to {Email} via {Host}:{Port}", recipientEmail, host, port);
+            await client.ConnectAsync(settings.Host, settings.Port, settings.SocketOptions, cts.Token);
+            if (settings.EnableAuthentication)
+            {
+                await client.AuthenticateAsync(settings.UserName!, settings.Password, cts.Token);
+            }
+            await client.SendAsync(message, cts.Token);
+            await client.DisconnectAsync(true, CancellationToken.None);
+
+            _logger.LogInformation("[SMTP SUCCESS] Email successfully dispatched to {Email} via {Host}:{Port} ({SocketOptions})",
+                recipientEmail, settings.Host, settings.Port, settings.SocketOptions);
             return (true, null);
+        }
+        catch (OperationCanceledException)
+        {
+            _logger.LogError("[SMTP TIMEOUT] Timed out connecting/sending email to {Email}.", recipientEmail);
+            return (false, "انتهت مهلة الاتصال بخادم البريد الإلكتروني (SMTP). يرجى التحقق من اتصال المنفذ وإعدادات SSL.");
         }
         catch (Exception ex)
         {

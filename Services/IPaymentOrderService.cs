@@ -23,6 +23,18 @@ public interface IPaymentOrderService
         bool activeOnly = false,
         CancellationToken ct = default);
 
+    Task<PagedResultViewModel<PaymentOrderSummaryViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? accountId = null,
+        int? customerId = null,
+        PaymentOrderStatus? status = null,
+        bool? isConfirmed = null,
+        bool activeOnly = false,
+        CancellationToken ct = default);
+
     Task<PaymentOrderDetailViewModel?> GetByIdAsync(int id, CancellationToken ct = default);
 
     Task<PaymentOrderOperationResultViewModel> CreateAsync(

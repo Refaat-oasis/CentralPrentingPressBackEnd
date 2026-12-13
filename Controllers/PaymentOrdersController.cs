@@ -51,14 +51,34 @@ public class PaymentOrdersController : ControllerBase
 
     [HttpGet]
     [PermissionAuthorize("PAYMENT_ORDERS", "CanAccess")]
-    public async Task<ActionResult<List<PaymentOrderSummaryViewModel>>> GetAll(
+    public async Task<IActionResult> GetAll(
         [FromQuery] int? accountId,
         [FromQuery] int? customerId,
         [FromQuery] PaymentOrderStatus? status,
         [FromQuery] bool? isConfirmed,
         [FromQuery] bool activeOnly = false,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _paymentOrderService.GetPagedAsync(
+                page ?? 1,
+                pageSize ?? 10,
+                search,
+                isActive,
+                accountId,
+                customerId,
+                status,
+                isConfirmed,
+                activeOnly,
+                ct);
+            return Ok(paged);
+        }
+
         var list = await _paymentOrderService.GetAllAsync(accountId, customerId, status, isConfirmed, activeOnly, ct);
         return Ok(list);
     }

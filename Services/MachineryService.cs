@@ -22,16 +22,60 @@ public class MachineryService : IMachineryService
 
     public async Task<List<MachineryViewModel>> GetAllAsync(bool activeOnly = false, CancellationToken ct = default)
     {
-        var query = _context.Machineries.IgnoreQueryFilters().AsQueryable();
-        if (activeOnly)
-            query = query.Where(m => m.IsActive);
-
-        var list = await query
+        var list = await BuildBaseMachineryQuery(activeOnly, null)
             .OrderBy(m => m.DisplayOrder)
             .ThenBy(m => m.MachineryId)
             .ToListAsync(ct);
 
         return list.Select(MapToViewModel).ToList();
+    }
+
+    public async Task<PagedResultViewModel<MachineryViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        bool activeOnly = false,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = BuildBaseMachineryQuery(activeOnly, search);
+        int activeCount = await baseQuery.CountAsync(m => m.IsActive, ct);
+        int inactiveCount = await baseQuery.CountAsync(m => !m.IsActive, ct);
+
+        var filtered = isActive.HasValue ? baseQuery.Where(m => m.IsActive == isActive.Value) : baseQuery;
+        int totalCount = isActive.HasValue ? (isActive.Value ? activeCount : inactiveCount) : activeCount + inactiveCount;
+
+        var list = await filtered
+            .OrderBy(m => m.DisplayOrder)
+            .ThenBy(m => m.MachineryId)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        return PagedResultViewModel<MachineryViewModel>.Create(list.Select(MapToViewModel).ToList(), totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private IQueryable<Machinery> BuildBaseMachineryQuery(bool activeOnly, string? search)
+    {
+        var query = _context.Machineries
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (activeOnly) query = query.Where(m => m.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(m =>
+                m.MachineryNameAr.Contains(trimmed) ||
+                (m.MaintenanceNotes != null && m.MaintenanceNotes.Contains(trimmed)));
+        }
+
+        return query;
     }
 
     public async Task<MachineryViewModel?> GetByIdAsync(int id, CancellationToken ct = default)

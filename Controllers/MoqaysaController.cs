@@ -48,14 +48,34 @@ public class MoqaysaController : ControllerBase
 
     [HttpGet]
     [PermissionAuthorize("MOQAYSA", "CanAccess")]
-    public async Task<ActionResult<List<MoqaysaSummaryViewModel>>> GetAll(
+    public async Task<IActionResult> GetAll(
         [FromQuery] int? customerId,
         [FromQuery] string? jobOrderNumber,
         [FromQuery] bool? isIncludedInTasweya,
         [FromQuery] bool? isPaid,
         [FromQuery] bool activeOnly = false,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _moqaysaService.GetPagedAsync(
+                page ?? 1,
+                pageSize ?? 10,
+                search,
+                isActive,
+                customerId,
+                jobOrderNumber,
+                isIncludedInTasweya,
+                isPaid,
+                activeOnly,
+                ct);
+            return Ok(paged);
+        }
+
         var list = await _moqaysaService.GetAllAsync(customerId, jobOrderNumber, isIncludedInTasweya, isPaid, activeOnly, ct);
         return Ok(list);
     }

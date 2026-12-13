@@ -16,6 +16,17 @@ public interface IMoqaysaService
         bool? isPaid = null,
         bool activeOnly = false,
         CancellationToken ct = default);
+    Task<PagedResultViewModel<MoqaysaSummaryViewModel>> GetPagedAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? customerId = null,
+        string? jobOrderNumber = null,
+        bool? isIncludedInTasweya = null,
+        bool? isPaid = null,
+        bool activeOnly = false,
+        CancellationToken ct = default);
     Task<MoqaysaDetailViewModel?> GetByIdAsync(int id, CancellationToken ct = default);
     Task<MoqaysaDetailViewModel> CreateAsync(MoqaysaSaveDto dto, string? userId, CancellationToken ct = default);
     Task<MoqaysaDetailViewModel?> UpdateAsync(int id, MoqaysaSaveDto dto, CancellationToken ct = default);

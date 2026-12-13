@@ -24,18 +24,37 @@ public class ReportsController : ControllerBase
 
     [HttpGet("accounts-summary")]
     [PermissionAuthorize("REPORTS", "CanAccess")]
-    public async Task<ActionResult<List<AccountSummaryViewModel>>> GetAccountsSummary(CancellationToken ct = default)
+    public async Task<IActionResult> GetAccountsSummary(
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
+        CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _reportsService.GetPagedAccountsSummaryAsync(page ?? 1, pageSize ?? 10, search, ct);
+            return Ok(paged);
+        }
+
         var summary = await _reportsService.GetAccountsSummaryAsync(ct);
         return Ok(summary);
     }
 
     [HttpGet("customers-summary")]
     [PermissionAuthorize("REPORTS", "CanAccess")]
-    public async Task<ActionResult<List<CustomerSummaryViewModel>>> GetCustomersSummary(
+    public async Task<IActionResult> GetCustomersSummary(
         [FromQuery] CustomerSummaryFilterDto filter,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var paged = await _reportsService.GetPagedCustomersSummaryAsync(filter, page ?? 1, pageSize ?? 10, search, ct);
+            return Ok(paged);
+        }
+
         var summary = await _reportsService.GetCustomersSummaryAsync(filter, ct);
         return Ok(summary);
     }
@@ -44,8 +63,17 @@ public class ReportsController : ControllerBase
     [PermissionAuthorize("REPORTS", "CanAccess")]
     public async Task<ActionResult<MoqaysatDetailedReportViewModel>> GetMoqaysatDetailed(
         [FromQuery] MoqaysatDetailedFilterDto filter,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] string? search = null,
         CancellationToken ct = default)
     {
+        if (page.HasValue || pageSize.HasValue)
+        {
+            var pagedReport = await _reportsService.GetPagedMoqaysatDetailedAsync(filter, page ?? 1, pageSize ?? 10, search, ct);
+            return Ok(pagedReport);
+        }
+
         var report = await _reportsService.GetMoqaysatDetailedAsync(filter, ct);
         return Ok(report);
     }

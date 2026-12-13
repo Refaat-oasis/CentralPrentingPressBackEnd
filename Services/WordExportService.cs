@@ -98,9 +98,9 @@ public class WordExportService
             var rows = tbl.Elements<TableRow>().ToList();
 
             decimal qty = MoqaysaService.ParseQuantity(m.RequiredQuantityText);
-            decimal finalUnitPrice = qty > 0m
-                ? Math.Round(m.FinalGrandTotal / qty, 2, MidpointRounding.AwayFromZero)
-                : m.FinalGrandTotal;
+            decimal unitPriceBeforeVat = qty > 0m
+                ? Math.Round(m.SubTotal3 / qty, 2, MidpointRounding.AwayFromZero)
+                : Math.Round(m.SubTotal3, 2, MidpointRounding.AwayFromZero);
 
             // Row 0: Replace "xx" placeholder in title with JobOrderNumber
             if (rows.Count > 0)
@@ -111,7 +111,7 @@ public class WordExportService
             // Row 1: Customer, Required Quantity, Unit Price, Specifications
             if (rows.Count > 1)
             {
-                FillMoqaysaMetaRow(rows[1].Elements<TableCell>().First(), m, finalUnitPrice);
+                FillMoqaysaMetaRow(rows[1].Elements<TableCell>().First(), m, unitPriceBeforeVat);
             }
 
             // Machinery & Labour list comes strictly from the system's catalog items on this Moqaysa

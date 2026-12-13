@@ -174,13 +174,13 @@ public sealed class DocxTemplateFiller
                     }
                 }
 
-                // Adjust section margins to standard B4 official template margins
+                // Adjust section margins to fit official B4 template strictly on 1 page
                 var sectPr = body.Elements<SectionProperties>().FirstOrDefault();
                 if (sectPr != null)
                 {
                     var pgMar = sectPr.GetFirstChild<PageMargin>() ?? sectPr.AppendChild(new PageMargin());
-                    pgMar.Top = 340;
-                    pgMar.Bottom = 220;
+                    pgMar.Top = 260;
+                    pgMar.Bottom = 180;
                 }
 
                 // Convert heavy outer double borders (double:18, which LibreOffice inflates to 6.75pt)
@@ -194,15 +194,25 @@ public sealed class DocxTemplateFiller
                 }
 
                 // Preserve the original template's exact 2-tier row rhythm (item rows vs uniform summary rows R17 & R30..R46)
-                // scaled proportionally to a strict single-page B4 budget so there is zero height jump at R44.
-                const double BodyRowsBudget = 15380.0;
+                // scaled proportionally to a strict single-page B4 budget accounting for header/specs and wrapped lines.
+                int wrappedCount = bodyRows.Count(r =>
+                {
+                    var cells = r.Elements<TableCell>().ToList();
+                    var c0L = cells.Count > 0 ? cells[0].InnerText.Trim().Length : 0;
+                    var c8L = cells.Count > 8 ? cells[8].InnerText.Trim().Length : 0;
+                    return c0L > 16 || c8L > 28;
+                });
+                int r1Len = allRows.Count > 1 ? allRows[1].InnerText.Trim().Length : 0;
+                double extraAllowance = wrappedCount * 140.0 + (r1Len > 120 ? 320.0 : 0.0);
+                double bodyRowsBudget = Math.Max(11800.0, 13650.0 - extraAllowance);
+
                 var desiredHeights = bodyRows.Select(r =>
                 {
                     var origH = r.TableRowProperties?.GetFirstChild<TableRowHeight>()?.Val?.Value ?? 350u;
-                    return origH >= 380u ? 390.0 : 348.0;
+                    return origH >= 380u ? 360.0 : 318.0;
                 }).ToList();
                 double totalDesired = desiredHeights.Sum();
-                double scale = totalDesired > BodyRowsBudget ? BodyRowsBudget / totalDesired : 1.0;
+                double scale = totalDesired > bodyRowsBudget ? bodyRowsBudget / totalDesired : 1.0;
 
                 for (int bi = 0; bi < bodyRows.Count; bi++)
                 {
@@ -212,7 +222,7 @@ public sealed class DocxTemplateFiller
                     var c8Len = rowCells.Count > 8 ? rowCells[8].InnerText.Trim().Length : 0;
                     bool needsWrapSafety = c0Len > 16 || c8Len > 28;
 
-                    uint h = (uint)Math.Max(220, (int)Math.Round(desiredHeights[bi] * scale));
+                    uint h = (uint)Math.Max(210, (int)Math.Round(desiredHeights[bi] * scale));
                     var rPr = r.TableRowProperties ?? r.PrependChild(new TableRowProperties());
                     var trHeight = rPr.GetFirstChild<TableRowHeight>() ?? rPr.AppendChild(new TableRowHeight());
                     trHeight.Val = new UInt32Value(h);
@@ -365,13 +375,13 @@ public sealed class DocxTemplateFiller
                     }
                 }
 
-                // Add comfortable vertical breathing room above the bottom signatures row (المختص / رئيس وحدة التكاليف / مدير عام إدارة المطبعة)
+                // Add comfortable vertical breathing room above the bottom signatures row while staying strictly within 1 page
                 var sigRow = allRows.LastOrDefault(r => r.InnerText.Contains("المختص") || r.InnerText.Contains("رئيس وحدة التكاليف"));
                 if (sigRow != null)
                 {
                     var rPr = sigRow.TableRowProperties ?? sigRow.AppendChild(new TableRowProperties());
                     var trHeight = rPr.GetFirstChild<TableRowHeight>() ?? rPr.AppendChild(new TableRowHeight());
-                    trHeight.Val = new UInt32Value(660u);
+                    trHeight.Val = new UInt32Value(560u);
                     trHeight.HeightType = HeightRuleValues.AtLeast;
 
                     foreach (var cell in sigRow.Elements<TableCell>())
@@ -380,7 +390,7 @@ public sealed class DocxTemplateFiller
                         var tcMar = tcPr.GetFirstChild<TableCellMargin>() ?? tcPr.AppendChild(new TableCellMargin());
                         var topMar = tcMar.GetFirstChild<TopMargin>();
                         if (topMar != null) topMar.Remove();
-                        tcMar.AppendChild(new TopMargin { Width = "200", Type = TableWidthUnitValues.Dxa });
+                        tcMar.AppendChild(new TopMargin { Width = "140", Type = TableWidthUnitValues.Dxa });
                         NormalizeTableCellMarginOrder(tcMar);
                         NormalizeTableCellPropertiesOrder(tcPr);
 
@@ -388,13 +398,27 @@ public sealed class DocxTemplateFiller
                         {
                             var pPr = p.ParagraphProperties ?? p.PrependChild(new ParagraphProperties());
                             var spacing = pPr.SpacingBetweenLines ?? pPr.AppendChild(new SpacingBetweenLines());
-                            spacing.Before = "180";
+                            spacing.Before = "120";
                             spacing.After = "0";
-                            spacing.Line = "240";
+                            spacing.Line = "220";
                             spacing.LineRule = LineSpacingRuleValues.Auto;
                             NormalizeParagraphPropertiesOrder(pPr);
                         }
                     }
+                }
+
+                // Minimize any empty trailing paragraph after the Moqaysa table so LibreOffice never spills a blank page 2
+                foreach (var trailingPara in body.Elements<Paragraph>().Where(p => string.IsNullOrWhiteSpace(p.InnerText)).ToList())
+                {
+                    var pPr = trailingPara.ParagraphProperties ?? trailingPara.PrependChild(new ParagraphProperties());
+                    var sp = pPr.SpacingBetweenLines ?? pPr.AppendChild(new SpacingBetweenLines());
+                    sp.Before = "0";
+                    sp.After = "0";
+                    sp.Line = "20";
+                    sp.LineRule = LineSpacingRuleValues.Exact;
+                    var pmRPr = pPr.ParagraphMarkRunProperties ?? pPr.AppendChild(new ParagraphMarkRunProperties());
+                    CapFontSize(pmRPr, 2);
+                    NormalizeParagraphPropertiesOrder(pPr);
                 }
 
                 // Prevent LibreOffice from crowding the first right-side Arabic letter on the right label column (C0)

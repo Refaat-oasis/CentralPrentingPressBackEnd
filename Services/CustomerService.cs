@@ -24,19 +24,63 @@ public class CustomerService : ICustomerService
 
     public async Task<List<CustomerViewModel>> GetAllCustomersAsync(bool activeOnly = false, CancellationToken ct = default)
     {
-        var query = _context.Customers
-            .IgnoreQueryFilters()
-            .Include(c => c.Account)
-            .AsQueryable();
-
-        if (activeOnly)
-            query = query.Where(c => c.IsActive);
-
-        var list = await query
+        var list = await BuildBaseCustomerQuery(activeOnly, null, null)
             .OrderBy(c => c.CustomerNameAr)
             .ToListAsync(ct);
 
         return list.Select(MapToCustomerViewModel).ToList();
+    }
+
+    public async Task<PagedResultViewModel<CustomerViewModel>> GetPagedCustomersAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        int? accountId = null,
+        bool activeOnly = false,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = BuildBaseCustomerQuery(activeOnly, accountId, search);
+        int activeCount = await baseQuery.CountAsync(c => c.IsActive, ct);
+        int inactiveCount = await baseQuery.CountAsync(c => !c.IsActive, ct);
+
+        var filtered = isActive.HasValue ? baseQuery.Where(c => c.IsActive == isActive.Value) : baseQuery;
+        int totalCount = isActive.HasValue ? (isActive.Value ? activeCount : inactiveCount) : activeCount + inactiveCount;
+
+        var list = await filtered
+            .OrderBy(c => c.CustomerNameAr)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        return PagedResultViewModel<CustomerViewModel>.Create(list.Select(MapToCustomerViewModel).ToList(), totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private IQueryable<Customer> BuildBaseCustomerQuery(bool activeOnly, int? accountId, string? search)
+    {
+        var query = _context.Customers
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Include(c => c.Account)
+            .AsQueryable();
+
+        if (activeOnly) query = query.Where(c => c.IsActive);
+        if (accountId.HasValue) query = query.Where(c => c.AccountId == accountId.Value);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(c =>
+                c.CustomerNameAr.Contains(trimmed) ||
+                (c.Phone != null && c.Phone.Contains(trimmed)) ||
+                (c.Email != null && c.Email.Contains(trimmed)) ||
+                (c.Account != null && (c.Account.AccountNameAr.Contains(trimmed) || c.Account.AccountCode.Contains(trimmed))));
+        }
+
+        return query;
     }
 
     public async Task<CustomerViewModel?> GetCustomerByIdAsync(int id, CancellationToken ct = default)
@@ -120,15 +164,59 @@ public class CustomerService : ICustomerService
 
     public async Task<List<AccountViewModel>> GetAllAccountsAsync(bool activeOnly = false, CancellationToken ct = default)
     {
-        var query = _context.Accounts.IgnoreQueryFilters().AsQueryable();
-        if (activeOnly)
-            query = query.Where(a => a.IsActive);
-
-        var list = await query
+        var list = await BuildBaseAccountQuery(activeOnly, null)
             .OrderBy(a => a.AccountId)
             .ToListAsync(ct);
 
         return list.Select(MapToAccountViewModel).ToList();
+    }
+
+    public async Task<PagedResultViewModel<AccountViewModel>> GetPagedAccountsAsync(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        bool? isActive = null,
+        bool includeInactive = false,
+        CancellationToken ct = default)
+    {
+        int safePage = Math.Max(1, page);
+        int safePageSize = Math.Clamp(pageSize, 1, 200);
+
+        var baseQuery = BuildBaseAccountQuery(!includeInactive, search);
+        int activeCount = await baseQuery.CountAsync(a => a.IsActive, ct);
+        int inactiveCount = await baseQuery.CountAsync(a => !a.IsActive, ct);
+
+        var filtered = isActive.HasValue ? baseQuery.Where(a => a.IsActive == isActive.Value) : baseQuery;
+        int totalCount = isActive.HasValue ? (isActive.Value ? activeCount : inactiveCount) : activeCount + inactiveCount;
+
+        var list = await filtered
+            .OrderBy(a => a.AccountId)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(ct);
+
+        return PagedResultViewModel<AccountViewModel>.Create(list.Select(MapToAccountViewModel).ToList(), totalCount, safePage, safePageSize, activeCount, inactiveCount);
+    }
+
+    private IQueryable<AccountEntity> BuildBaseAccountQuery(bool activeOnly, string? search)
+    {
+        var query = _context.Accounts
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (activeOnly) query = query.Where(a => a.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string trimmed = search.Trim();
+            query = query.Where(a =>
+                a.AccountNameAr.Contains(trimmed) ||
+                a.AccountCode.Contains(trimmed) ||
+                (a.DebitHeaderTextAr != null && a.DebitHeaderTextAr.Contains(trimmed)));
+        }
+
+        return query;
     }
 
     public async Task<AccountViewModel?> GetAccountByIdAsync(int id, CancellationToken ct = default)

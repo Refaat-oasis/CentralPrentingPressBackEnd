@@ -120,9 +120,11 @@ public sealed record MoqaysaDraftPreviewRequest(
             .ToList();
 
         decimal parsedQty = ParseLeadingQuantity(RequiredQuantityText);
-        var unitPriceStr = parsedQty > 0m
-            ? (FinalGrandTotal / parsedQty).ToString("0.00", CultureInfo.InvariantCulture)
-            : FinalGrandTotal.ToString("0.00", CultureInfo.InvariantCulture);
+        var rawUnitPrice = parsedQty > 0m
+            ? (SubTotal3 / parsedQty)
+            : SubTotal3;
+        var unitPriceStr = Math.Round(rawUnitPrice, 2, MidpointRounding.AwayFromZero)
+            .ToString("0.00", CultureInfo.InvariantCulture);
 
         return new MoqaysaPrintData(
             JobOrderNo: string.IsNullOrWhiteSpace(JobOrderNumber) ? "مسودة" : JobOrderNumber.Trim(),
@@ -246,7 +248,7 @@ public sealed record TasweyaDraftPreviewRequest(
             JobOrderNo: JobOrderNumbersText?.Trim() ?? string.Empty,
             Requester: CustomerName?.Trim() ?? string.Empty,
             Quantity: "1",
-            UnitPrice: total.ToString("0.00", CultureInfo.InvariantCulture),
+            UnitPrice: rev.ToString("0.00", CultureInfo.InvariantCulture),
             Specs: string.Empty,
             Machinery: Array.Empty<MachineryLine>(),
             Materials: Array.Empty<MaterialLine>(),
