@@ -1,6 +1,7 @@
 using System.Globalization;
 using CentralPress.API.Data;
 using CentralPress.API.Entities;
+using CentralPress.API.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace CentralPress.API.Documents;
@@ -125,9 +126,11 @@ public sealed class EfPrintDataSource(ApplicationDbContext context) : IPrintData
             .ToList();
 
         var parsedQty = MoqaysaDraftPreviewRequest.ParseLeadingQuantity(moqaysa.RequiredQuantityText);
-        var unitPriceStr = parsedQty > 0m
-            ? (moqaysa.FinalGrandTotal / parsedQty).ToString("0.00", CultureInfo.InvariantCulture)
-            : moqaysa.FinalGrandTotal.ToString("0.00", CultureInfo.InvariantCulture);
+        var rawUnitPrice = parsedQty > 0m
+            ? (moqaysa.SubTotal3 / parsedQty)
+            : moqaysa.SubTotal3;
+        var unitPriceStr = MoqaysaCalculationService.Round2(rawUnitPrice)
+            .ToString("0.00", CultureInfo.InvariantCulture);
 
         var requester = moqaysa.Customer?.CustomerNameAr ?? string.Empty;
 
@@ -267,7 +270,7 @@ public sealed class EfPrintDataSource(ApplicationDbContext context) : IPrintData
             JobOrderNo: jobOrdersDisplay,
             Requester: requesterName,
             Quantity: "1",
-            UnitPrice: finalTotal.ToString("0.00", CultureInfo.InvariantCulture),
+            UnitPrice: MoqaysaCalculationService.Round2(finalRevenue).ToString("0.00", CultureInfo.InvariantCulture),
             Specs: string.Empty,
             Machinery: Array.Empty<MachineryLine>(),
             Materials: Array.Empty<MaterialLine>(),

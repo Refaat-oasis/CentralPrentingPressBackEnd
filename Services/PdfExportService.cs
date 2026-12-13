@@ -72,9 +72,9 @@ public class PdfExportService
     public byte[] ExportMoqaysaToPdf(Moqaysa m)
     {
         decimal qty = MoqaysaService.ParseQuantity(m.RequiredQuantityText);
-        decimal finalUnitPrice = qty > 0m
-            ? Math.Round(m.FinalGrandTotal / qty, 2, MidpointRounding.AwayFromZero)
-            : m.FinalGrandTotal;
+        decimal unitPriceBeforeVat = qty > 0m
+            ? MoqaysaCalculationService.Round2(m.SubTotal3 / qty)
+            : MoqaysaCalculationService.Round2(m.SubTotal3);
 
         string tlvBase64 = ArabicTlvQrHelper.GenerateTlvBase64(
             "مطبعة جامعة أسيوط المركزية",
@@ -122,7 +122,7 @@ public class PdfExportService
                         row.RelativeItem(3).AlignCenter().Column(c =>
                         {
                             c.Item().Text($"مقايسة لإذن تشغيل رقم ( {ArabicDigits.ToArabicPreservingTechnical(m.JobOrderNumber)} )").Bold().FontSize(12).Underline();
-                            c.Item().PaddingTop(2).Text($"الكمية المطلوبة: {ArabicDigits.ToArabicPreservingTechnical(m.RequiredQuantityText)} (سعر النسخة: {ArabicDigits.FormatDecimal(finalUnitPrice)} ج.م)").Bold().FontSize(8.5f);
+                            c.Item().PaddingTop(2).Text($"الكمية المطلوبة: {ArabicDigits.ToArabicPreservingTechnical(m.RequiredQuantityText)} (سعر النسخة: {ArabicDigits.FormatDecimal(unitPriceBeforeVat)} ج.م)").Bold().FontSize(8.5f);
                         });
 
                         // Left: Press Seal / ISO Box with TLV Verification
@@ -402,7 +402,7 @@ public class PdfExportService
                     // Cascade 16: سعر الوحدة
                     table.Cell().Border(0.5f).Background(Colors.Grey.Lighten4).Padding(2).AlignRight().Text("سعر الوحدة").Bold().FontSize(8.5f);
                     RenderEmptyCells(table, 5);
-                    RenderPoundPiaster(table, finalUnitPrice, isBold: true, showDashIfZero: true);
+                    RenderPoundPiaster(table, unitPriceBeforeVat, isBold: true, showDashIfZero: true);
                 });
 
                 page.Footer().Column(col =>
