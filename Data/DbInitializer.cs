@@ -427,36 +427,6 @@ public static class DbInitializer
             }
         }
 
-        // 8. Seed Sample Materials & Customers if empty
-        if (!await context.Materials.AnyAsync())
-        {
-            var materials = new List<Material>
-            {
-                new() { MaterialNameAr = "ورق طبع 70 جم أبيض كونتراست", UnitNameAr = "فرخ", IsActive = true },
-                new() { MaterialNameAr = "ورق كوشيه 150 جم مط فاخر", UnitNameAr = "فرخ", IsActive = true },
-                new() { MaterialNameAr = "ورق كوشيه 300 جم لامع مستورد", UnitNameAr = "فرخ", IsActive = true },
-                new() { MaterialNameAr = "زنكات أوفست 4 ألوان ديجيتال CTP", UnitNameAr = "زنكة", IsActive = true },
-                new() { MaterialNameAr = "أحبار طباعة أوفست أوروبية فاخرة", UnitNameAr = "كجم", IsActive = true },
-                new() { MaterialNameAr = "سلوفان حراري لامع 25 ميكرون", UnitNameAr = "متر", IsActive = true },
-                new() { MaterialNameAr = "غراء تجليد حراري ألماني", UnitNameAr = "كجم", IsActive = true },
-                new() { MaterialNameAr = "كرتون رمادي مقوى 2 ملم", UnitNameAr = "لوح", IsActive = true },
-            };
-            await context.Materials.AddRangeAsync(materials);
-            await context.SaveChangesAsync();
-        }
-
-        if (!await context.Customers.AnyAsync())
-        {
-            var customers = new List<Customer>
-            {
-                new() { CustomerNameAr = "كلية الهندسة - جامعة أسيوط", AccountId = 1, Phone = "0882411000", Address = "الحرم الجامعي القديم", IsActive = true },
-                new() { CustomerNameAr = "المستشفى الجامعي الرئيسي بأسيوط", AccountId = 1, Phone = "0882412000", Address = "مجمع المستشفيات الجامعية", IsActive = true },
-                new() { CustomerNameAr = "كلية التجارة - جامعة أسيوط", AccountId = 1, Phone = "0882413000", Address = "مجمع الكليات النظرية", IsActive = true },
-                new() { CustomerNameAr = "شركة مصر للتأمين - فرع أسيوط", AccountId = 2, Phone = "0882334455", Address = "شارع الجمهورية - أسيوط", IsActive = true },
-                new() { CustomerNameAr = "نقابة المهندسين الفرعية بأسيوط", AccountId = 3, Phone = "0882321122", Address = "ميدان المحطة - أسيوط", IsActive = true },
-            };
-            await context.Customers.AddRangeAsync(customers);
-            await context.SaveChangesAsync();
-        }
+       
     }
 }
