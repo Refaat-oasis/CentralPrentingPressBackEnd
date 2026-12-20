@@ -261,6 +261,7 @@ public class TasweyaService : ITasweyaService
         if (customerId.HasValue) query = query.Where(t => t.CustomerId == customerId.Value);
         if (isPaid.HasValue) query = query.Where(t => t.IsPaid == isPaid.Value);
         if (activeOnly) query = query.Where(t => t.IsActive);
+        else query = query.Where(t => t.IsActive || t.MoqaysaLinks.Any(ml => ml.Moqaysa != null && ml.Moqaysa.IsActive));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -300,7 +301,7 @@ public class TasweyaService : ITasweyaService
         {
             var activeLink = t.PaymentOrderLinks.FirstOrDefault(l => l.IsActive && l.PaymentOrder != null && l.PaymentOrder.IsActive);
             var distinctMoqaysat = t.MoqaysaLinks
-                .Where(ml => ml.Moqaysa != null)
+                .Where(ml => ml.Moqaysa != null && ml.Moqaysa.IsActive)
                 .Select(ml => ml.Moqaysa!)
                 .GroupBy(m => m.MoqaysaId)
                 .Select(g => g.First())
@@ -417,7 +418,9 @@ public class TasweyaService : ITasweyaService
             ActivePaymentOrderNumber = activeLink?.PaymentOrder?.PaymentOrderNumber,
             CreatedAtUtc = t.CreatedAtUtc,
             AccountShares = sharesAcrossMoqaysat,
-            MoqaysaLinks = t.MoqaysaLinks.Select(ml =>
+            MoqaysaLinks = t.MoqaysaLinks
+                .Where(ml => ml.Moqaysa != null && ml.Moqaysa.IsActive)
+                .Select(ml =>
             {
                 var share = ml.Moqaysa?.AccountShares.FirstOrDefault(s => s.AccountId == t.AccountId);
                 return new TasweyaMoqaysaItemViewModel
@@ -1177,7 +1180,7 @@ public class TasweyaService : ITasweyaService
         CancellationToken ct = default)
     {
         var linkedMoqaysat = t.MoqaysaLinks
-            .Where(ml => ml.Moqaysa != null)
+            .Where(ml => ml.Moqaysa != null && ml.Moqaysa.IsActive)
             .Select(ml => ml.Moqaysa!)
             .GroupBy(m => m.MoqaysaId)
             .Select(g => g.First())
@@ -1298,7 +1301,7 @@ public class TasweyaService : ITasweyaService
             : fallbackWhenNoShares;
     }
 
-    private static TasweyaCalculatedTotals CalculateTotals(
+    internal static TasweyaCalculatedTotals CalculateTotals(
         List<(Moqaysa Moqaysa, decimal SharePercentage)> items,
         decimal? overrideMarkupPercent)
     {

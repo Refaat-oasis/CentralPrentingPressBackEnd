@@ -133,6 +133,29 @@ public class MoqaysaController : ControllerBase
         }
     }
 
+    [HttpGet("{id}/delete-impact")]
+    [PermissionAuthorize("MOQAYSA", "CanToggleActive")]
+    public async Task<IActionResult> GetDeleteImpact(int id, CancellationToken ct)
+    {
+        var impact = await _moqaysaService.GetDeleteImpactAsync(id, ct);
+        if (impact == null)
+            return NotFound(new { message = "المقايسة غير موجودة" });
+
+        return Ok(impact);
+    }
+
+    [HttpDelete("{id}")]
+    [PermissionAuthorize("MOQAYSA", "CanToggleActive")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var (success, message, result) = await _moqaysaService.DeleteAsync(id, userId, ct);
+        if (!success)
+            return BadRequest(new { message });
+
+        return Ok(new { message, result });
+    }
+
     [HttpPatch("{id}/toggle-active")]
     [HttpPut("{id}/toggle-active")]
     [PermissionAuthorize("MOQAYSA", "CanToggleActive")]
@@ -142,12 +165,19 @@ public class MoqaysaController : ControllerBase
         if (exists == null)
             return NotFound(new { message = "المقايسة غير موجودة" });
 
-        var isActive = await _moqaysaService.ToggleActiveAsync(id, ct);
-        return Ok(new
+        try
         {
-            message = isActive ? "تم تفعيل المقايسة" : "تم إلغاء تفعيل المقايسة",
-            isActive
-        });
+            var isActive = await _moqaysaService.ToggleActiveAsync(id, ct);
+            return Ok(new
+            {
+                message = isActive ? "تم تفعيل المقايسة" : "تم مسح المقايسة بنجاح",
+                isActive
+            });
+        }
+        catch (System.InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpGet("{id}/export-word")]

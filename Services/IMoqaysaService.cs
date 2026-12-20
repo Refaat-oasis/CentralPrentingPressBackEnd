@@ -30,6 +30,8 @@ public interface IMoqaysaService
     Task<MoqaysaDetailViewModel?> GetByIdAsync(int id, CancellationToken ct = default);
     Task<MoqaysaDetailViewModel> CreateAsync(MoqaysaSaveDto dto, string? userId, CancellationToken ct = default);
     Task<MoqaysaDetailViewModel?> UpdateAsync(int id, MoqaysaSaveDto dto, CancellationToken ct = default);
+    Task<MoqaysaDeleteImpactViewModel?> GetDeleteImpactAsync(int id, CancellationToken ct = default);
+    Task<(bool Success, string Message, MoqaysaDeleteResultViewModel? Result)> DeleteAsync(int id, string? userId = null, CancellationToken ct = default);
     Task<bool> ToggleActiveAsync(int id, CancellationToken ct = default);
     Task<byte[]?> ExportWordAsync(int id, CancellationToken ct = default);
     Task<byte[]?> ExportPdfAsync(int id, CancellationToken ct = default);

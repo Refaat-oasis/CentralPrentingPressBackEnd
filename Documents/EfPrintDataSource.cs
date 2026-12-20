@@ -235,7 +235,7 @@ public sealed class EfPrintDataSource(ApplicationDbContext context) : IPrintData
         }
 
         var linkedMoqaysat = tasweya.MoqaysaLinks
-            .Where(ml => ml.Moqaysa != null)
+            .Where(ml => ml.Moqaysa != null && ml.Moqaysa.IsActive)
             .Select(ml => ml.Moqaysa!)
             .GroupBy(m => m.MoqaysaId)
             .Select(g => g.First())

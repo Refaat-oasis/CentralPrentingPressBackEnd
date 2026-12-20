@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -20,19 +21,25 @@ public class MoqaysaService : IMoqaysaService
     private readonly WordExportService _wordExportService;
     private readonly PdfExportService _pdfExportService;
     private readonly CentralPress.API.Documents.DocumentService _documentService;
+    private readonly ITafqeetService _tafqeetService;
+    private readonly IAuditLogService? _auditLogService;
 
     public MoqaysaService(
         ApplicationDbContext context,
         MoqaysaCalculationService calculationService,
         WordExportService wordExportService,
         PdfExportService pdfExportService,
-        CentralPress.API.Documents.DocumentService documentService)
+        CentralPress.API.Documents.DocumentService documentService,
+        ITafqeetService? tafqeetService = null,
+        IAuditLogService? auditLogService = null)
     {
         _context = context;
         _calculationService = calculationService;
         _wordExportService = wordExportService;
         _pdfExportService = pdfExportService;
         _documentService = documentService;
+        _tafqeetService = tafqeetService ?? new TafqeetService();
+        _auditLogService = auditLogService;
     }
 
     public static decimal ParseQuantity(string? text)
@@ -574,14 +581,311 @@ public class MoqaysaService : IMoqaysaService
         }
     }
 
+    private sealed record MoqaysaDeletePlan(
+        Moqaysa Moqaysa,
+        List<Tasweya> ActiveLinkedTasweyat,
+        List<Tasweya> CascadeDeleteTasweyat,
+        List<Tasweya> RecalculateTasweyat,
+        Dictionary<int, List<Moqaysa>> RemainingByTasweyaId,
+        bool CanDelete,
+        string? BlockedReason);
+
+    private async Task<MoqaysaDeletePlan?> BuildDeletePlanAsync(int id, CancellationToken ct)
+    {
+        var moqaysa = await _context.Moqaysat
+            .IgnoreQueryFilters()
+            .Include(m => m.AccountShares)
+            .Include(m => m.TasweyaLinks)
+            .FirstOrDefaultAsync(m => m.MoqaysaId == id, ct);
+
+        if (moqaysa == null || !moqaysa.IsActive)
+            return null;
+
+        var linkedTasweyaIds = moqaysa.TasweyaLinks
+            .Select(l => l.TasweyaId)
+            .Distinct()
+            .ToList();
+
+        var activeLinkedTasweyat = linkedTasweyaIds.Count == 0
+            ? new List<Tasweya>()
+            : await _context.Tasweyat
+                .IgnoreQueryFilters()
+                .Include(t => t.MoqaysaLinks)
+                    .ThenInclude(ml => ml.Moqaysa)
+                        .ThenInclude(m => m!.Customer)
+                .Include(t => t.MoqaysaLinks)
+                    .ThenInclude(ml => ml.Moqaysa)
+                        .ThenInclude(m => m!.AccountShares)
+                .Include(t => t.PaymentOrderLinks)
+                    .ThenInclude(pl => pl.PaymentOrder)
+                .Where(t => linkedTasweyaIds.Contains(t.TasweyaId) && t.IsActive)
+                .ToListAsync(ct);
+
+        string? blockedReason = null;
+        var paidTasweya = activeLinkedTasweyat.FirstOrDefault(t => t.IsPaid);
+        if (paidTasweya != null)
+        {
+            blockedReason = $"لا يمكن مسح المقايسة لأنها مدرجة في كشف التسوية المسدد ({paidTasweya.SettlementNumber})؛ يرجى مسح أمر الدفع المرتبط أولاً.";
+        }
+        else
+        {
+            var poTasweya = activeLinkedTasweyat.FirstOrDefault(t =>
+                t.PaymentOrderLinks.Any(pl => pl.IsActive && pl.PaymentOrder != null && pl.PaymentOrder.IsActive));
+            if (poTasweya != null)
+            {
+                blockedReason = $"لا يمكن مسح المقايسة لأنها مدرجة في كشف التسوية ({poTasweya.SettlementNumber}) المرتبط بأمر دفع نشط؛ يرجى مسح أمر الدفع أولاً.";
+            }
+        }
+
+        var cascadeDeleteTasweyat = new List<Tasweya>();
+        var recalculateTasweyat = new List<Tasweya>();
+        var remainingByTasweyaId = new Dictionary<int, List<Moqaysa>>();
+
+        foreach (var tasweya in activeLinkedTasweyat)
+        {
+            var remaining = tasweya.MoqaysaLinks
+                .Where(ml => ml.MoqaysaId != id && ml.Moqaysa != null && ml.Moqaysa.IsActive)
+                .Select(ml => ml.Moqaysa!)
+                .GroupBy(m => m.MoqaysaId)
+                .Select(g => g.First())
+                .ToList();
+
+            remainingByTasweyaId[tasweya.TasweyaId] = remaining;
+            if (remaining.Count == 0)
+                cascadeDeleteTasweyat.Add(tasweya);
+            else
+                recalculateTasweyat.Add(tasweya);
+        }
+
+        return new MoqaysaDeletePlan(
+            moqaysa,
+            activeLinkedTasweyat,
+            cascadeDeleteTasweyat,
+            recalculateTasweyat,
+            remainingByTasweyaId,
+            blockedReason == null,
+            blockedReason);
+    }
+
+    public async Task<MoqaysaDeleteImpactViewModel?> GetDeleteImpactAsync(int id, CancellationToken ct = default)
+    {
+        var plan = await BuildDeletePlanAsync(id, ct);
+        if (plan == null)
+            return null;
+
+        return new MoqaysaDeleteImpactViewModel
+        {
+            MoqaysaId = plan.Moqaysa.MoqaysaId,
+            JobOrderNumber = plan.Moqaysa.JobOrderNumber,
+            CanDelete = plan.CanDelete,
+            BlockedReason = plan.BlockedReason,
+            LinkedTasweyatCount = plan.ActiveLinkedTasweyat.Count,
+            CascadeDeletedTasweyatCount = plan.CascadeDeleteTasweyat.Count,
+            RecalculatedTasweyatCount = plan.RecalculateTasweyat.Count,
+            CascadeDeletedSettlementNumbers = plan.CascadeDeleteTasweyat
+                .Select(t => t.SettlementNumber)
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .ToList(),
+            RecalculatedSettlementNumbers = plan.RecalculateTasweyat
+                .Select(t => t.SettlementNumber)
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .ToList()
+        };
+    }
+
+    public async Task<(bool Success, string Message, MoqaysaDeleteResultViewModel? Result)> DeleteAsync(
+        int id,
+        string? userId = null,
+        CancellationToken ct = default)
+    {
+        var plan = await BuildDeletePlanAsync(id, ct);
+        if (plan == null)
+            return (false, "المقايسة غير موجودة أو تم مسحها بالفعل", null);
+
+        if (!plan.CanDelete)
+            return (false, plan.BlockedReason ?? "لا يمكن مسح هذه المقايسة حالياً", null);
+
+        var allRemainingMoqaysaIds = plan.RemainingByTasweyaId.Values
+            .SelectMany(list => list.Select(m => m.MoqaysaId))
+            .Distinct()
+            .ToList();
+
+        var otherActiveLinksLookup = allRemainingMoqaysaIds.Count == 0
+            ? new List<TasweyaMoqaysaLink>()
+            : await _context.TasweyaMoqaysaLinks
+                .IgnoreQueryFilters()
+                .Include(l => l.Tasweya)
+                .Where(l => allRemainingMoqaysaIds.Contains(l.MoqaysaId)
+                            && l.Tasweya != null
+                            && l.Tasweya.IsActive)
+                .ToListAsync(ct);
+
+        var deletedTasweyaIds = plan.CascadeDeleteTasweyat.Select(t => t.TasweyaId).ToList();
+        var recalculatedTasweyaIds = plan.RecalculateTasweyat.Select(t => t.TasweyaId).ToList();
+
+        void ApplySoftDelete()
+        {
+            foreach (var t in plan.CascadeDeleteTasweyat)
+            {
+                _context.TasweyaMoqaysaLinks.RemoveRange(t.MoqaysaLinks);
+                t.IsActive = false;
+            }
+
+            foreach (var t in plan.RecalculateTasweyat)
+            {
+                var remaining = plan.RemainingByTasweyaId[t.TasweyaId];
+                var linksToDeleted = t.MoqaysaLinks.Where(ml => ml.MoqaysaId == id).ToList();
+                if (linksToDeleted.Count > 0)
+                    _context.TasweyaMoqaysaLinks.RemoveRange(linksToDeleted);
+
+                var itemsWithShare = new List<(Moqaysa Moqaysa, decimal SharePercentage)>();
+                var remainingAccountIds = new List<int>();
+
+                foreach (var rem in remaining)
+                {
+                    if (rem.AccountShares.Count == 0)
+                    {
+                        itemsWithShare.Add((rem, 100m));
+                        if (rem.Customer != null && rem.Customer.AccountId > 0)
+                            remainingAccountIds.Add(rem.Customer.AccountId);
+                        continue;
+                    }
+
+                    var otherAccs = otherActiveLinksLookup
+                        .Where(l => l.MoqaysaId == rem.MoqaysaId && l.TasweyaId != t.TasweyaId && l.Tasweya != null)
+                        .Select(l => l.Tasweya!.AccountId)
+                        .ToHashSet();
+
+                    var coveredShares = rem.AccountShares
+                        .Where(s => s.SharePercentage > 0m && !otherAccs.Contains(s.AccountId))
+                        .ToList();
+
+                    decimal pct = coveredShares.Sum(s => s.SharePercentage);
+                    if (pct <= 0m)
+                    {
+                        var match = rem.AccountShares.FirstOrDefault(s => s.AccountId == t.AccountId);
+                        if (match != null && match.SharePercentage > 0m)
+                        {
+                            pct = match.SharePercentage;
+                            remainingAccountIds.Add(match.AccountId);
+                        }
+                        else
+                        {
+                            pct = 100m;
+                        }
+                    }
+                    else
+                    {
+                        remainingAccountIds.AddRange(coveredShares.Select(s => s.AccountId));
+                    }
+
+                    if (Math.Abs(pct - 100m) <= 0.05m)
+                        pct = 100m;
+
+                    itemsWithShare.Add((rem, pct));
+                }
+
+                var totals = TasweyaService.CalculateTotals(itemsWithShare, overrideMarkupPercent: null);
+                t.TotalMaterialsSum = totals.TotalMaterialsSum;
+                t.TotalWorkerWagesSum = totals.TotalWorkerWagesSum;
+                t.TotalMachineCostsSum = totals.TotalMachineCostsSum;
+                t.AdminExpensesSum = totals.AdminExpensesSum;
+                t.MarkupAmountSum = totals.MarkupAmountSum;
+                t.MinistryOfFinanceSum = totals.MinistryOfFinanceSum;
+                t.WorkersFundSum = totals.WorkersFundSum;
+                t.OtherAmountSum = totals.OtherAmountSum;
+                t.RevenuesTotal = totals.RevenuesTotal;
+                t.VatTotal = totals.VatTotal;
+                t.SettlementGrandTotal = totals.SettlementGrandTotal;
+                t.TotalAmountInWordsAr = _tafqeetService.ToWords(totals.SettlementGrandTotal);
+                t.JobOrderNumbersText = string.Join(" , ",
+                    remaining.Select(r => r.JobOrderNumber).Where(j => !string.IsNullOrWhiteSpace(j)).Distinct());
+
+                var distinctRemainingAccounts = remainingAccountIds.Where(a => a > 0).Distinct().ToList();
+                if (distinctRemainingAccounts.Count > 0 && !distinctRemainingAccounts.Contains(t.AccountId))
+                    t.AccountId = distinctRemainingAccounts[0];
+            }
+
+            plan.Moqaysa.IsIncludedInTasweya = false;
+            foreach (var share in plan.Moqaysa.AccountShares)
+                share.IsIncludedInTasweya = false;
+
+            // Remove any leftover links on inactive Tasweyat or current links cleanly
+            var activeTasweyaIdSet = plan.ActiveLinkedTasweyat.Select(x => x.TasweyaId).ToHashSet();
+            var handledLinks = plan.Moqaysa.TasweyaLinks.Where(l => activeTasweyaIdSet.Contains(l.TasweyaId)).ToList();
+            if (handledLinks.Count > 0)
+                _context.TasweyaMoqaysaLinks.RemoveRange(handledLinks);
+
+            plan.Moqaysa.IsActive = false;
+        }
+
+        if (_context.Database.IsRelational())
+        {
+            var strategy = _context.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+                ApplySoftDelete();
+                await _context.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+            });
+        }
+        else
+        {
+            ApplySoftDelete();
+            await _context.SaveChangesAsync(ct);
+        }
+
+        if (_auditLogService != null)
+        {
+            await _auditLogService.LogStatusTransitionAsync(
+                moduleName: "MOQAYSA",
+                entityName: "Moqaysa",
+                recordId: id.ToString(),
+                actionType: "MoqaysaSoftDeleted",
+                oldValues: new { IsActive = true, plan.Moqaysa.JobOrderNumber },
+                newValues: new
+                {
+                    IsActive = false,
+                    DeletedTasweyaIds = deletedTasweyaIds,
+                    RecalculatedTasweyaIds = recalculatedTasweyaIds
+                },
+                userId: userId,
+                ct: ct);
+        }
+
+        string msg = deletedTasweyaIds.Count > 0 && recalculatedTasweyaIds.Count > 0
+            ? "تم مسح المقايسة ومسح كشوف التسوية الوحيدة وإعادة حساب كشوف التسوية المتبقية بنجاح"
+            : deletedTasweyaIds.Count > 0
+                ? "تم مسح المقايسة ومسح كشف التسوية المرتبط بها بنجاح"
+                : recalculatedTasweyaIds.Count > 0
+                    ? "تم مسح المقايسة وإعادة حساب كشف التسوية المرتبط للمقايسات المتبقية بنجاح"
+                    : "تم مسح المقايسة بنجاح";
+
+        return (true, msg, new MoqaysaDeleteResultViewModel
+        {
+            DeletedMoqaysaId = id,
+            DeletedTasweyaIds = deletedTasweyaIds,
+            RecalculatedTasweyaIds = recalculatedTasweyaIds
+        });
+    }
+
     public async Task<bool> ToggleActiveAsync(int id, CancellationToken ct = default)
     {
         var item = await _context.Moqaysat.IgnoreQueryFilters().FirstOrDefaultAsync(m => m.MoqaysaId == id, ct);
         if (item == null) return false;
 
-        item.IsActive = !item.IsActive;
+        if (item.IsActive)
+        {
+            var (success, message, _) = await DeleteAsync(id, null, ct);
+            if (!success)
+                throw new InvalidOperationException(message);
+            return false;
+        }
+
+        item.IsActive = true;
         await _context.SaveChangesAsync(ct);
-        return item.IsActive;
+        return true;
     }
 
     public async Task<byte[]?> ExportWordAsync(int id, CancellationToken ct = default)

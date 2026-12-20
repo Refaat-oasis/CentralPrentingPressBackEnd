@@ -230,6 +230,23 @@ public class PaymentOrdersController : ControllerBase
         return Ok(result);
     }
 
+    [HttpDelete("{id}")]
+    [PermissionAuthorize("PAYMENT_ORDERS", "CanToggleActive")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var result = await _paymentOrderService.CancelAsync(
+            id,
+            new CancelPaymentOrderDto { Reason = "تم مسح أمر الدفع من النظام" },
+            currentUserId,
+            ct);
+
+        if (!result.Success)
+            return BadRequest(new { message = result.Message });
+
+        return Ok(new { message = "تم مسح أمر الدفع وتحرير كشوف التسوية المرتبطة بنجاح", data = result });
+    }
+
     [HttpPatch("{id}/toggle-active")]
     [PermissionAuthorize("PAYMENT_ORDERS", "CanToggleActive")]
     public async Task<IActionResult> ToggleActive(int id, CancellationToken ct)

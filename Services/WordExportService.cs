@@ -278,7 +278,7 @@ public class WordExportService
     public byte[] ExportTasweyaToWord(Tasweya t)
     {
         var sharesAcrossMoqaysat = t.MoqaysaLinks?
-            .Where(ml => ml.Moqaysa != null && ml.Moqaysa.AccountShares != null && ml.Moqaysa.AccountShares.Any())
+            .Where(ml => ml.Moqaysa != null && ml.Moqaysa.IsActive && ml.Moqaysa.AccountShares != null && ml.Moqaysa.AccountShares.Any())
             .GroupBy(ml => ml.MoqaysaId)
             .Select(g => g.First())
             .SelectMany(ml => ml.Moqaysa!.AccountShares)

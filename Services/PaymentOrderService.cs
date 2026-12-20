@@ -104,7 +104,7 @@ public class PaymentOrderService : IPaymentOrderService
         return items.Select(t =>
         {
             var distinctMoqaysat = t.MoqaysaLinks
-                .Where(ml => ml.Moqaysa != null)
+                .Where(ml => ml.Moqaysa != null && ml.Moqaysa.IsActive)
                 .Select(ml => ml.Moqaysa!)
                 .GroupBy(m => m.MoqaysaId)
                 .Select(g => g.First())
