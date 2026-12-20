@@ -265,6 +265,7 @@ public class ReportsService : IReportsService
         int page = 1,
         int pageSize = 10,
         string? search = null,
+        bool includeTotals = true,
         CancellationToken ct = default)
     {
         int safePage = Math.Max(1, page);
@@ -272,44 +273,55 @@ public class ReportsService : IReportsService
 
         var query = BuildMoqaysatDetailedQuery(filter, search);
 
-        var agg = await query
-            .GroupBy(_ => 1)
-            .Select(g => new
-            {
-                Count = g.Count(),
-                TotalRawMaterials = g.Sum(m => m.RawMaterials),
-                TotalMaterialProcessingFee = g.Sum(m => m.MaterialProcessingFee),
-                TotalMaterials = g.Sum(m => m.TotalMaterials),
-                TotalWorkerWages = g.Sum(m => m.TotalWorkerWages),
-                TotalMachineCosts = g.Sum(m => m.TotalMachineCosts),
-                TotalAdminExpenses = g.Sum(m => m.AdminExpenses),
-                TotalMarkupAmount = g.Sum(m => m.MarkupAmount),
-                TotalMinistryOfFinanceFee = g.Sum(m => m.MinistryOfFinanceFee),
-                TotalWorkersSyndicateFund = g.Sum(m => m.WorkersSyndicateFund),
-                TotalOtherAmount = g.Sum(m => m.OtherAmount),
-                TotalVatAmount = g.Sum(m => m.VatAmount),
-                TotalFinalGrandTotal = g.Sum(m => m.FinalGrandTotal)
-            })
-            .FirstOrDefaultAsync(ct);
+        int totalCount;
+        MoqaysatDetailedTotalsViewModel totals;
 
-        int totalCount = agg?.Count ?? 0;
-        var totals = new MoqaysatDetailedTotalsViewModel
+        if (includeTotals)
         {
-            Count = totalCount,
-            TotalRawMaterials = MoqaysaCalculationService.Round2(agg?.TotalRawMaterials ?? 0m),
-            TotalMaterialProcessingFee = MoqaysaCalculationService.Round2(agg?.TotalMaterialProcessingFee ?? 0m),
-            TotalMaterials = MoqaysaCalculationService.Round2(agg?.TotalMaterials ?? 0m),
-            TotalWorkerWages = MoqaysaCalculationService.Round2(agg?.TotalWorkerWages ?? 0m),
-            TotalMachineCosts = MoqaysaCalculationService.Round2(agg?.TotalMachineCosts ?? 0m),
-            TotalAdminExpenses = MoqaysaCalculationService.Round2(agg?.TotalAdminExpenses ?? 0m),
-            TotalMarkupAmount = MoqaysaCalculationService.Round2(agg?.TotalMarkupAmount ?? 0m),
-            TotalMinistryOfFinanceFee = MoqaysaCalculationService.Round2(agg?.TotalMinistryOfFinanceFee ?? 0m),
-            TotalWorkersSyndicateFund = MoqaysaCalculationService.Round2(agg?.TotalWorkersSyndicateFund ?? 0m),
-            TotalOtherAmount = MoqaysaCalculationService.Round2(agg?.TotalOtherAmount ?? 0m),
-            TotalVatAmount = MoqaysaCalculationService.Round2(agg?.TotalVatAmount ?? 0m),
-            TotalFinalGrandTotal = MoqaysaCalculationService.Round2(agg?.TotalFinalGrandTotal ?? 0m),
-            FinalGrandTotal = MoqaysaCalculationService.Round2(agg?.TotalFinalGrandTotal ?? 0m)
-        };
+            var agg = await query
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    Count = g.Count(),
+                    TotalRawMaterials = g.Sum(m => m.RawMaterials),
+                    TotalMaterialProcessingFee = g.Sum(m => m.MaterialProcessingFee),
+                    TotalMaterials = g.Sum(m => m.TotalMaterials),
+                    TotalWorkerWages = g.Sum(m => m.TotalWorkerWages),
+                    TotalMachineCosts = g.Sum(m => m.TotalMachineCosts),
+                    TotalAdminExpenses = g.Sum(m => m.AdminExpenses),
+                    TotalMarkupAmount = g.Sum(m => m.MarkupAmount),
+                    TotalMinistryOfFinanceFee = g.Sum(m => m.MinistryOfFinanceFee),
+                    TotalWorkersSyndicateFund = g.Sum(m => m.WorkersSyndicateFund),
+                    TotalOtherAmount = g.Sum(m => m.OtherAmount),
+                    TotalVatAmount = g.Sum(m => m.VatAmount),
+                    TotalFinalGrandTotal = g.Sum(m => m.FinalGrandTotal)
+                })
+                .FirstOrDefaultAsync(ct);
+
+            totalCount = agg?.Count ?? 0;
+            totals = new MoqaysatDetailedTotalsViewModel
+            {
+                Count = totalCount,
+                TotalRawMaterials = MoqaysaCalculationService.Round2(agg?.TotalRawMaterials ?? 0m),
+                TotalMaterialProcessingFee = MoqaysaCalculationService.Round2(agg?.TotalMaterialProcessingFee ?? 0m),
+                TotalMaterials = MoqaysaCalculationService.Round2(agg?.TotalMaterials ?? 0m),
+                TotalWorkerWages = MoqaysaCalculationService.Round2(agg?.TotalWorkerWages ?? 0m),
+                TotalMachineCosts = MoqaysaCalculationService.Round2(agg?.TotalMachineCosts ?? 0m),
+                TotalAdminExpenses = MoqaysaCalculationService.Round2(agg?.TotalAdminExpenses ?? 0m),
+                TotalMarkupAmount = MoqaysaCalculationService.Round2(agg?.TotalMarkupAmount ?? 0m),
+                TotalMinistryOfFinanceFee = MoqaysaCalculationService.Round2(agg?.TotalMinistryOfFinanceFee ?? 0m),
+                TotalWorkersSyndicateFund = MoqaysaCalculationService.Round2(agg?.TotalWorkersSyndicateFund ?? 0m),
+                TotalOtherAmount = MoqaysaCalculationService.Round2(agg?.TotalOtherAmount ?? 0m),
+                TotalVatAmount = MoqaysaCalculationService.Round2(agg?.TotalVatAmount ?? 0m),
+                TotalFinalGrandTotal = MoqaysaCalculationService.Round2(agg?.TotalFinalGrandTotal ?? 0m),
+                FinalGrandTotal = MoqaysaCalculationService.Round2(agg?.TotalFinalGrandTotal ?? 0m)
+            };
+        }
+        else
+        {
+            totalCount = await query.CountAsync(ct);
+            totals = new MoqaysatDetailedTotalsViewModel { Count = totalCount };
+        }
 
         var items = totalCount == 0
             ? new List<MoqaysaDetailedItemViewModel>()
@@ -345,11 +357,21 @@ public class ReportsService : IReportsService
         {
             string trimmed = search.Trim();
             string ascii = Helpers.ArabicDigits.NormalizeToAscii(trimmed);
-            query = query.Where(m =>
-                m.JobOrderNumber.Contains(trimmed) ||
-                m.JobOrderNumber.Contains(ascii) ||
-                (m.Customer != null && (m.Customer.CustomerNameAr.Contains(trimmed) ||
-                    (m.Customer.Account != null && m.Customer.Account.AccountNameAr.Contains(trimmed)))));
+            if (trimmed == ascii)
+            {
+                query = query.Where(m =>
+                    m.JobOrderNumber.Contains(trimmed) ||
+                    (m.Customer != null && (m.Customer.CustomerNameAr.Contains(trimmed) ||
+                        (m.Customer.Account != null && m.Customer.Account.AccountNameAr.Contains(trimmed)))));
+            }
+            else
+            {
+                query = query.Where(m =>
+                    m.JobOrderNumber.Contains(trimmed) ||
+                    m.JobOrderNumber.Contains(ascii) ||
+                    (m.Customer != null && (m.Customer.CustomerNameAr.Contains(trimmed) ||
+                        (m.Customer.Account != null && m.Customer.Account.AccountNameAr.Contains(trimmed)))));
+            }
         }
 
         return query;

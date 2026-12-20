@@ -148,4 +148,15 @@ public class MachineriesController : ControllerBase
             isActive
         });
     }
+
+    [HttpDelete("{id}")]
+    [PermissionAuthorize("MACHINERY", "CanToggleActive")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var deleted = await _machineryService.DeleteAsync(id, ct);
+        if (!deleted)
+            return NotFound(new { message = "الآلة غير موجودة" });
+
+        return Ok(new { message = "تم حذف الآلة بنجاح" });
+    }
 }

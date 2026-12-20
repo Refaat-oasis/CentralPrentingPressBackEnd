@@ -66,11 +66,12 @@ public class ReportsController : ControllerBase
         [FromQuery] int? page = null,
         [FromQuery] int? pageSize = null,
         [FromQuery] string? search = null,
+        [FromQuery] bool includeTotals = true,
         CancellationToken ct = default)
     {
         if (page.HasValue || pageSize.HasValue)
         {
-            var pagedReport = await _reportsService.GetPagedMoqaysatDetailedAsync(filter, page ?? 1, pageSize ?? 10, search, ct);
+            var pagedReport = await _reportsService.GetPagedMoqaysatDetailedAsync(filter, page ?? 1, pageSize ?? 10, search, includeTotals, ct);
             return Ok(pagedReport);
         }
 

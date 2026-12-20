@@ -14,6 +14,7 @@ public interface ICustomerService
     Task<CustomerViewModel> CreateCustomerAsync(CustomerDto dto, CancellationToken ct = default);
     Task<CustomerViewModel?> UpdateCustomerAsync(int id, CustomerDto dto, CancellationToken ct = default);
     Task<bool> ToggleCustomerActiveAsync(int id, CancellationToken ct = default);
+    Task<bool> DeleteCustomerAsync(int id, CancellationToken ct = default);
 
     Task<List<AccountViewModel>> GetAllAccountsAsync(bool activeOnly = false, CancellationToken ct = default);
     Task<PagedResultViewModel<AccountViewModel>> GetPagedAccountsAsync(int page = 1, int pageSize = 10, string? search = null, bool? isActive = null, bool includeInactive = false, CancellationToken ct = default);
@@ -21,4 +22,5 @@ public interface ICustomerService
     Task<AccountViewModel> CreateAccountAsync(AccountSaveDto dto, CancellationToken ct = default);
     Task<AccountViewModel?> UpdateAccountAsync(int id, AccountSaveDto dto, CancellationToken ct = default);
     Task<bool> ToggleAccountActiveAsync(int id, CancellationToken ct = default);
+    Task<bool> DeleteAccountAsync(int id, CancellationToken ct = default);
 }

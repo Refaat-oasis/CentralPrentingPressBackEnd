@@ -61,8 +61,8 @@ public class MachineryService : IMachineryService
     private IQueryable<Machinery> BuildBaseMachineryQuery(bool activeOnly, string? search)
     {
         var query = _context.Machineries
-            .IgnoreQueryFilters()
             .AsNoTracking()
+            .Where(m => m.IsActive)
             .AsQueryable();
 
         if (activeOnly) query = query.Where(m => m.IsActive);
@@ -81,7 +81,6 @@ public class MachineryService : IMachineryService
     public async Task<MachineryViewModel?> GetByIdAsync(int id, CancellationToken ct = default)
     {
         var item = await _context.Machineries
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.MachineryId == id, ct);
         return item == null ? null : MapToViewModel(item);
     }
@@ -126,7 +125,6 @@ public class MachineryService : IMachineryService
     {
         ArgumentNullException.ThrowIfNull(dto);
         var item = await _context.Machineries
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.MachineryId == id, ct);
         if (item == null) return null;
 
@@ -159,7 +157,6 @@ public class MachineryService : IMachineryService
     {
         ArgumentNullException.ThrowIfNull(dto);
         var item = await _context.Machineries
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.MachineryId == id, ct);
         if (item == null) return null;
 
@@ -177,13 +174,23 @@ public class MachineryService : IMachineryService
     public async Task<bool> ToggleActiveAsync(int id, CancellationToken ct = default)
     {
         var item = await _context.Machineries
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.MachineryId == id, ct);
         if (item == null) return false;
 
         item.IsActive = !item.IsActive;
         await _context.SaveChangesAsync(ct);
         return item.IsActive;
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    {
+        var item = await _context.Machineries
+            .FirstOrDefaultAsync(m => m.MachineryId == id && m.IsActive, ct);
+        if (item == null) return false;
+
+        item.IsActive = false;
+        await _context.SaveChangesAsync(ct);
+        return true;
     }
 
     private static void ValidateNonNegative(decimal value, string paramName, string errorMessage)

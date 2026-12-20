@@ -14,4 +14,5 @@ public interface IMaterialService
     Task<MaterialViewModel> CreateAsync(MaterialDto dto, CancellationToken ct = default);
     Task<MaterialViewModel?> UpdateAsync(int id, MaterialDto dto, CancellationToken ct = default);
     Task<bool> ToggleActiveAsync(int id, CancellationToken ct = default);
+    Task<bool> DeleteAsync(int id, CancellationToken ct = default);
 }

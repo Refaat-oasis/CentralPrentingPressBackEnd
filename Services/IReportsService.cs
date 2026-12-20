@@ -13,6 +13,6 @@ public interface IReportsService
     Task<List<CustomerSummaryViewModel>> GetCustomersSummaryAsync(CustomerSummaryFilterDto filter, CancellationToken ct = default);
     Task<PagedResultViewModel<CustomerSummaryViewModel>> GetPagedCustomersSummaryAsync(CustomerSummaryFilterDto filter, int page = 1, int pageSize = 10, string? search = null, CancellationToken ct = default);
     Task<MoqaysatDetailedReportViewModel> GetMoqaysatDetailedAsync(MoqaysatDetailedFilterDto filter, CancellationToken ct = default);
-    Task<MoqaysatDetailedReportViewModel> GetPagedMoqaysatDetailedAsync(MoqaysatDetailedFilterDto filter, int page = 1, int pageSize = 10, string? search = null, CancellationToken ct = default);
+    Task<MoqaysatDetailedReportViewModel> GetPagedMoqaysatDetailedAsync(MoqaysatDetailedFilterDto filter, int page = 1, int pageSize = 10, string? search = null, bool includeTotals = true, CancellationToken ct = default);
     Task<List<PaymentOrderRegisterItemViewModel>> GetPaymentOrdersRegisterAsync(PaymentOrdersRegisterFilterDto filter, CancellationToken ct = default);
 }
