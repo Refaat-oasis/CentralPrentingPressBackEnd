@@ -116,4 +116,15 @@ public class MaterialsController : ControllerBase
             isActive
         });
     }
+
+    [HttpDelete("{id}")]
+    [PermissionAuthorize("MATERIALS", "CanToggleActive")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var deleted = await _materialService.DeleteAsync(id, ct);
+        if (!deleted)
+            return NotFound(new { message = "الخامة غير موجودة" });
+
+        return Ok(new { message = "تم مسح الخامة بنجاح" });
+    }
 }

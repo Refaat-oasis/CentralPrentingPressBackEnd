@@ -35,6 +35,8 @@ public class Customer
 
     public bool IsActive { get; set; } = true;
 
+    public bool IsDeleted { get; set; } = false;
+
     public virtual ICollection<Moqaysa> Moqaysat { get; set; } = new List<Moqaysa>();
     public virtual ICollection<Tasweya> Tasweyat { get; set; } = new List<Tasweya>();
     public virtual ICollection<PaymentOrder> PaymentOrders { get; set; } = new List<PaymentOrder>();

@@ -67,7 +67,6 @@ public class MaterialService : IMaterialService
     private IQueryable<Material> BuildBaseMaterialQuery(bool activeOnly, string? search, string? unitName)
     {
         var query = _context.Materials
-            .IgnoreQueryFilters()
             .AsNoTracking()
             .AsQueryable();
 
@@ -93,7 +92,6 @@ public class MaterialService : IMaterialService
     public async Task<MaterialViewModel?> GetByIdAsync(int id, CancellationToken ct = default)
     {
         var item = await _context.Materials
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.MaterialId == id, ct);
         return item == null ? null : MapToViewModel(item);
     }
@@ -121,7 +119,6 @@ public class MaterialService : IMaterialService
     {
         ArgumentNullException.ThrowIfNull(dto);
         var item = await _context.Materials
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.MaterialId == id, ct);
         if (item == null) return null;
 
@@ -138,13 +135,23 @@ public class MaterialService : IMaterialService
     public async Task<bool> ToggleActiveAsync(int id, CancellationToken ct = default)
     {
         var item = await _context.Materials
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.MaterialId == id, ct);
         if (item == null) return false;
 
         item.IsActive = !item.IsActive;
         await _context.SaveChangesAsync(ct);
         return item.IsActive;
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    {
+        var item = await _context.Materials
+            .FirstOrDefaultAsync(m => m.MaterialId == id, ct);
+        if (item == null) return false;
+
+        item.IsActive = false;
+        await _context.SaveChangesAsync(ct);
+        return true;
     }
 
     private static MaterialViewModel MapToViewModel(Material m) => new()

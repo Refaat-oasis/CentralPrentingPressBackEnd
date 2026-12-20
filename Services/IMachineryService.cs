@@ -15,4 +15,5 @@ public interface IMachineryService
     Task<MachineryViewModel?> UpdateAsync(int id, MachineryDto dto, CancellationToken ct = default);
     Task<MachineryViewModel?> UpdateMaintenanceStatusAsync(int id, UpdateMachineryMaintenanceDto dto, CancellationToken ct = default);
     Task<bool> ToggleActiveAsync(int id, CancellationToken ct = default);
+    Task<bool> DeleteAsync(int id, CancellationToken ct = default);
 }

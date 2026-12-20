@@ -28,6 +28,8 @@ public class AccountEntity
 
     public bool IsActive { get; set; } = true;
 
+    public bool IsDeleted { get; set; } = false;
+
     public virtual ICollection<Customer> Customers { get; set; } = new List<Customer>();
     public virtual ICollection<Tasweya> Tasweyat { get; set; } = new List<Tasweya>();
     public virtual ICollection<PaymentOrder> PaymentOrders { get; set; } = new List<PaymentOrder>();

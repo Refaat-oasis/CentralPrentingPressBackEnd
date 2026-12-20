@@ -113,6 +113,17 @@ public class CustomersController : ControllerBase
         });
     }
 
+    [HttpDelete("accounts/{id}")]
+    [PermissionAuthorize("CUSTOMERS", "CanUpdate")]
+    public async Task<IActionResult> DeleteAccount(int id, CancellationToken ct)
+    {
+        var deleted = await _customerService.DeleteAccountAsync(id, ct);
+        if (!deleted)
+            return NotFound(new { message = "الحساب المحاسبي غير موجود" });
+
+        return Ok(new { message = "تم حذف الحساب المحاسبي بنجاح" });
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetAll(
         [FromQuery] int? accountId,
@@ -207,5 +218,16 @@ public class CustomersController : ControllerBase
             message = isActive ? "تم تفعيل الجهة الطالبة" : "تم تعطيل الجهة الطالبة",
             isActive
         });
+    }
+
+    [HttpDelete("{id}")]
+    [PermissionAuthorize("CUSTOMERS", "CanToggleActive")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var deleted = await _customerService.DeleteCustomerAsync(id, ct);
+        if (!deleted)
+            return NotFound(new { message = "الجهة الطالبة غير موجودة" });
+
+        return Ok(new { message = "تم حذف الجهة الطالبة بنجاح" });
     }
 }

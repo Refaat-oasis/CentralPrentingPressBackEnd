@@ -248,9 +248,37 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasIndex(m => m.CreatedByUserId)
             .HasDatabaseName("IX_Moqaysat_CreatedByUserId");
 
+        builder.Entity<Moqaysa>()
+            .HasIndex(m => new { m.MoqaysaId, m.CreatedAtUtc, m.CustomerId })
+            .HasFilter("[IsActive] = 1")
+            .IncludeProperties(m => new
+            {
+                m.JobOrderNumber,
+                m.RawMaterials,
+                m.MaterialProcessingFee,
+                m.TotalMaterials,
+                m.TotalWorkerWages,
+                m.TotalMachineCosts,
+                m.AdminExpenses,
+                m.MarkupAmount,
+                m.MinistryOfFinanceFee,
+                m.WorkersSyndicateFund,
+                m.OtherAmount,
+                m.VatAmount,
+                m.FinalGrandTotal,
+                m.IsIncludedInTasweya,
+                m.IsPaid
+            })
+            .HasDatabaseName("IX_Moqaysat_Active_DetailedReport");
+
         builder.Entity<Tasweya>()
             .HasIndex(t => t.CreatedByUserId)
             .HasDatabaseName("IX_Tasweyat_CreatedByUserId");
+
+        builder.Entity<Tasweya>()
+            .HasIndex(t => new { t.AccountId, t.IsActive })
+            .IncludeProperties(t => new { t.SettlementGrandTotal, t.IsPaid })
+            .HasDatabaseName("IX_Tasweyat_AccountId_IsActive");
 
         builder.Entity<PaymentOrder>()
             .HasIndex(p => p.ConfirmedByUserId)
@@ -263,8 +291,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .IsRequired();
 
         // 9. Soft-Delete Global Query Filters - MED-15
-        builder.Entity<AccountEntity>().HasQueryFilter(e => e.IsActive);
-        builder.Entity<Customer>().HasQueryFilter(e => e.IsActive);
+        builder.Entity<AccountEntity>().HasQueryFilter(e => e.IsActive && !e.IsDeleted);
+        builder.Entity<Customer>().HasQueryFilter(e => e.IsActive && !e.IsDeleted);
         builder.Entity<JobTitle>().HasQueryFilter(e => e.IsActive);
         builder.Entity<Machinery>().HasQueryFilter(e => e.IsActive);
         builder.Entity<Material>().HasQueryFilter(e => e.IsActive);

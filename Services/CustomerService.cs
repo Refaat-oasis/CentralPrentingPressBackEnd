@@ -65,6 +65,7 @@ public class CustomerService : ICustomerService
             .IgnoreQueryFilters()
             .AsNoTracking()
             .Include(c => c.Account)
+            .Where(c => !c.IsDeleted)
             .AsQueryable();
 
         if (activeOnly) query = query.Where(c => c.IsActive);
@@ -88,7 +89,7 @@ public class CustomerService : ICustomerService
         var customer = await _context.Customers
             .IgnoreQueryFilters()
             .Include(c => c.Account)
-            .FirstOrDefaultAsync(c => c.CustomerId == id, ct);
+            .FirstOrDefaultAsync(c => c.CustomerId == id && !c.IsDeleted, ct);
 
         return customer == null ? null : MapToCustomerViewModel(customer);
     }
@@ -127,13 +128,13 @@ public class CustomerService : ICustomerService
         ArgumentNullException.ThrowIfNull(dto);
         var customer = await _context.Customers
             .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(c => c.CustomerId == id, ct);
+            .FirstOrDefaultAsync(c => c.CustomerId == id && !c.IsDeleted, ct);
         if (customer == null) return null;
 
         if (string.IsNullOrWhiteSpace(dto.CustomerNameAr))
             throw new ArgumentException("يرجى كتابة اسم الجهة الطالبة / العميل", nameof(dto.CustomerNameAr));
 
-        var accountExists = await _context.Accounts.AnyAsync(a => a.AccountId == dto.AccountId && a.IsActive, ct);
+        var accountExists = await _context.Accounts.AnyAsync(a => a.AccountId == dto.AccountId && a.IsActive && !a.IsDeleted, ct);
         if (!accountExists)
             throw new InvalidOperationException("الحساب المختار غير صحيح أو معطل");
 
@@ -154,12 +155,25 @@ public class CustomerService : ICustomerService
     {
         var customer = await _context.Customers
             .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(c => c.CustomerId == id, ct);
+            .FirstOrDefaultAsync(c => c.CustomerId == id && !c.IsDeleted, ct);
         if (customer == null) return false;
 
         customer.IsActive = !customer.IsActive;
         await _context.SaveChangesAsync(ct);
         return customer.IsActive;
+    }
+
+    public async Task<bool> DeleteCustomerAsync(int id, CancellationToken ct = default)
+    {
+        var customer = await _context.Customers
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.CustomerId == id && !c.IsDeleted, ct);
+        if (customer == null) return false;
+
+        customer.IsDeleted = true;
+        customer.IsActive = false;
+        await _context.SaveChangesAsync(ct);
+        return true;
     }
 
     public async Task<List<AccountViewModel>> GetAllAccountsAsync(bool activeOnly = false, CancellationToken ct = default)
@@ -203,6 +217,7 @@ public class CustomerService : ICustomerService
         var query = _context.Accounts
             .IgnoreQueryFilters()
             .AsNoTracking()
+            .Where(a => !a.IsDeleted)
             .AsQueryable();
 
         if (activeOnly) query = query.Where(a => a.IsActive);
@@ -223,7 +238,7 @@ public class CustomerService : ICustomerService
     {
         var account = await _context.Accounts
             .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(a => a.AccountId == id, ct);
+            .FirstOrDefaultAsync(a => a.AccountId == id && !a.IsDeleted, ct);
         return account == null ? null : MapToAccountViewModel(account);
     }
 
@@ -307,7 +322,7 @@ public class CustomerService : ICustomerService
         ArgumentNullException.ThrowIfNull(dto);
         var account = await _context.Accounts
             .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(a => a.AccountId == id, ct);
+            .FirstOrDefaultAsync(a => a.AccountId == id && !a.IsDeleted, ct);
         if (account == null) return null;
 
         if (string.IsNullOrWhiteSpace(dto.AccountNameAr))
@@ -343,12 +358,25 @@ public class CustomerService : ICustomerService
     {
         var account = await _context.Accounts
             .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(a => a.AccountId == id, ct);
+            .FirstOrDefaultAsync(a => a.AccountId == id && !a.IsDeleted, ct);
         if (account == null) return false;
 
         account.IsActive = !account.IsActive;
         await _context.SaveChangesAsync(ct);
         return account.IsActive;
+    }
+
+    public async Task<bool> DeleteAccountAsync(int id, CancellationToken ct = default)
+    {
+        var account = await _context.Accounts
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(a => a.AccountId == id && !a.IsDeleted, ct);
+        if (account == null) return false;
+
+        account.IsDeleted = true;
+        account.IsActive = false;
+        await _context.SaveChangesAsync(ct);
+        return true;
     }
 
     private static CustomerViewModel MapToCustomerViewModel(Customer c) => new()
