@@ -117,11 +117,18 @@ public class CustomersController : ControllerBase
     [PermissionAuthorize("CUSTOMERS", "CanUpdate")]
     public async Task<IActionResult> DeleteAccount(int id, CancellationToken ct)
     {
-        var deleted = await _customerService.DeleteAccountAsync(id, ct);
-        if (!deleted)
-            return NotFound(new { message = "الحساب المحاسبي غير موجود" });
+        try
+        {
+            var deleted = await _customerService.DeleteAccountAsync(id, ct);
+            if (!deleted)
+                return NotFound(new { message = "الحساب المحاسبي غير موجود" });
 
-        return Ok(new { message = "تم حذف الحساب المحاسبي بنجاح" });
+            return Ok(new { message = "تم حذف الحساب المحاسبي بنجاح" });
+        }
+        catch (System.InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpGet]
@@ -224,10 +231,17 @@ public class CustomersController : ControllerBase
     [PermissionAuthorize("CUSTOMERS", "CanToggleActive")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        var deleted = await _customerService.DeleteCustomerAsync(id, ct);
-        if (!deleted)
-            return NotFound(new { message = "الجهة الطالبة غير موجودة" });
+        try
+        {
+            var deleted = await _customerService.DeleteCustomerAsync(id, ct);
+            if (!deleted)
+                return NotFound(new { message = "الجهة الطالبة غير موجودة" });
 
-        return Ok(new { message = "تم حذف الجهة الطالبة بنجاح" });
+            return Ok(new { message = "تم حذف الجهة الطالبة بنجاح" });
+        }
+        catch (System.InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

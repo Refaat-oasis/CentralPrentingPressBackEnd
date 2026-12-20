@@ -170,6 +170,27 @@ public class CustomerService : ICustomerService
             .FirstOrDefaultAsync(c => c.CustomerId == id && !c.IsDeleted, ct);
         if (customer == null) return false;
 
+        decimal unpaidMoqaysat = await _context.Moqaysat
+            .AsNoTracking()
+            .Where(m => m.CustomerId == id && m.IsActive && !m.IsPaid && m.FinalGrandTotal > 0m)
+            .SumAsync(m => (decimal?)m.FinalGrandTotal, ct) ?? 0m;
+
+        decimal unpaidTasweyat = await _context.Tasweyat
+            .AsNoTracking()
+            .Where(t => t.CustomerId == id && t.IsActive && !t.IsPaid && t.SettlementGrandTotal > 0m)
+            .SumAsync(t => (decimal?)t.SettlementGrandTotal, ct) ?? 0m;
+
+        decimal unpaidShares = await _context.MoqaysaAccountShares
+            .AsNoTracking()
+            .Where(s => s.Moqaysa != null && s.Moqaysa.CustomerId == id && s.Moqaysa.IsActive && !s.IsPaid && s.AllocatedAmount > 0m)
+            .SumAsync(s => (decimal?)s.AllocatedAmount, ct) ?? 0m;
+
+        decimal unpaidAmount = Math.Max(unpaidMoqaysat, Math.Max(unpaidTasweyat, unpaidShares));
+        if (unpaidAmount > 0m)
+        {
+            throw new InvalidOperationException($"لا يمكن مسح الجهة الطالبة لوجود مستحقات مالية غير مسددة بقيمة {unpaidAmount:N2} ج.م.");
+        }
+
         customer.IsDeleted = true;
         customer.IsActive = false;
         await _context.SaveChangesAsync(ct);
@@ -372,6 +393,27 @@ public class CustomerService : ICustomerService
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(a => a.AccountId == id && !a.IsDeleted, ct);
         if (account == null) return false;
+
+        decimal unpaidShares = await _context.MoqaysaAccountShares
+            .AsNoTracking()
+            .Where(s => s.AccountId == id && s.Moqaysa != null && s.Moqaysa.IsActive && !s.IsPaid && s.AllocatedAmount > 0m)
+            .SumAsync(s => (decimal?)s.AllocatedAmount, ct) ?? 0m;
+
+        decimal unpaidLegacyMoqaysat = await _context.Moqaysat
+            .AsNoTracking()
+            .Where(m => m.Customer != null && m.Customer.AccountId == id && m.IsActive && !m.IsPaid && !m.AccountShares.Any() && m.FinalGrandTotal > 0m)
+            .SumAsync(m => (decimal?)m.FinalGrandTotal, ct) ?? 0m;
+
+        decimal unpaidTasweyat = await _context.Tasweyat
+            .AsNoTracking()
+            .Where(t => t.AccountId == id && t.IsActive && !t.IsPaid && t.SettlementGrandTotal > 0m)
+            .SumAsync(t => (decimal?)t.SettlementGrandTotal, ct) ?? 0m;
+
+        decimal unpaidAmount = Math.Max(unpaidShares + unpaidLegacyMoqaysat, unpaidTasweyat);
+        if (unpaidAmount > 0m)
+        {
+            throw new InvalidOperationException($"لا يمكن مسح الحساب المحاسبي لوجود مستحقات مالية غير مسددة بقيمة {unpaidAmount:N2} ج.م.");
+        }
 
         account.IsDeleted = true;
         account.IsActive = false;
