@@ -1020,8 +1020,8 @@ public class MoqaysaService : IMoqaysaService
     private static MoqaysaDetailViewModel MapToDetailViewModel(Moqaysa m)
     {
         decimal parsedQuantity = ParseQuantity(m.RequiredQuantityText);
-        decimal unitPriceBeforeVat = parsedQuantity > 0 ? MoqaysaCalculationService.Round2(m.SubTotal3 / parsedQuantity) : 0m;
-        decimal finalUnitPrice = parsedQuantity > 0 ? MoqaysaCalculationService.Round2(m.FinalGrandTotal / parsedQuantity) : 0m;
+        decimal unitPriceBeforeVat = parsedQuantity > 0 ? MoqaysaCalculationService.Round4(m.SubTotal3 / parsedQuantity) : 0m;
+        decimal finalUnitPrice = parsedQuantity > 0 ? MoqaysaCalculationService.Round4(m.FinalGrandTotal / parsedQuantity) : 0m;
 
         return new MoqaysaDetailViewModel
         {

@@ -1,17 +1,17 @@
-# Graph Report - CentralPrentingPressBackEnd  (2026-12-20)
+# Graph Report - CentralPrentingPressBackEnd  (2026-12-24)
 
 ## Corpus Check
-- 238 files · ~93,477 words
+- 238 files · ~93,509 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .docx# 1, .config 1)
 
 ## Summary
-- 2439 nodes · 5851 edges · 129 communities (106 shown, 23 thin omitted)
+- 2439 nodes · 5852 edges · 129 communities (106 shown, 23 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 375 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `600ca3f5`
+- Built from commit: `48991707`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -134,7 +134,7 @@
 - UpdatePaymentOrderStatusDto
 - RefreshTokenRequestDto
 - UpdateTasweyaDto
-- ApplicationDbContext.OnModelCreating
+- TasweyaService.CreateUnifiedTasweyaInternalAsync
 - MoqaysatDetailedReportViewModel
 - CustomerMoqaysaSummaryViewModel
 - IAuditLogService.LogStatusTransitionAsync
@@ -326,11 +326,11 @@ Cohesion: 0.12
 Nodes (15): MoqaysatDetailedTotalsViewModel, Count, FinalGrandTotal, TotalAdminExpenses, TotalFinalGrandTotal, TotalMachineCosts, TotalMarkupAmount, TotalMaterialProcessingFee (+7 more)
 
 ### Community 48 - "TasweyaService.CreateUnifiedTasweyaInternalAsync"
-Cohesion: 0.13
-Nodes (8): FinancialYearHelper, FinancialYearInfo, ArabicTafqeetService, ITafqeetService, MoqaysaDeleteResultViewModel, DeletedMoqaysaId, DeletedTasweyaIds, RecalculatedTasweyaIds
+Cohesion: 0.18
+Nodes (6): ArabicTafqeetService, ITafqeetService, MoqaysaDeleteResultViewModel, DeletedMoqaysaId, DeletedTasweyaIds, RecalculatedTasweyaIds
 
 ### Community 49 - "MoqaysaService"
-Cohesion: 0.21
+Cohesion: 0.25
 Nodes (3): MoqaysaCalculationService, MoqaysaDeletePlan, MoqaysaService
 
 ### Community 51 - "AccountSummaryViewModel"
@@ -558,7 +558,7 @@ Cohesion: 0.29
 Nodes (5): CustomerSummaryFilterDto, AccountId, CustomerId, IReportsService, ReportsService
 
 ### Community 113 - "TasweyaService"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (6): TasweyaService, TasweyaAccountShareViewModel, AccountId, AccountNameAr, AllocatedAmount, SharePercentage
 
 ### Community 114 - "OperationStatusViewModel"
@@ -581,9 +581,9 @@ Nodes (5): UpdatePaymentOrderStatusDto, NewStatus, Notes, Reason, Status
 Cohesion: 0.25
 Nodes (8): UpdateTasweyaDto, AccountId, ClaimNumber, CustomerId, MoqaysaIds, OverrideMarkupPercent, SettlementDate, SettlementNumber
 
-### Community 124 - "ApplicationDbContext.OnModelCreating"
-Cohesion: 0.33
-Nodes (6): TasweyaMoqaysaLink, LinkId, Moqaysa, MoqaysaId, Tasweya, TasweyaId
+### Community 124 - "TasweyaService.CreateUnifiedTasweyaInternalAsync"
+Cohesion: 0.21
+Nodes (8): TasweyaMoqaysaLink, LinkId, Moqaysa, MoqaysaId, Tasweya, TasweyaId, FinancialYearHelper, FinancialYearInfo
 
 ### Community 125 - "MoqaysatDetailedReportViewModel"
 Cohesion: 0.15
@@ -601,7 +601,7 @@ Nodes (7): CustomerMoqaysaSummaryViewModel, CreatedAtUtc, FinalGrandTotal, IsInc
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ApplicationDbContext` connect `ApplicationDbContext` to `MachineryViewModel`, `Moqaysa`, `AdminUserService`, `MaterialViewModel`, `PaymentOrder`, `FormulaConfigViewModel`, `Tasweya`, `Program.cs`, `RolePermission`, `ApplicationUser`, `ApplicationDbContext.OnModelCreating`, `MoqaysaService`, `AuditBacklog`, `Customer`, `RefreshToken`, `JobTitleService`, `MoqaysaMachineryItem`, `EfPrintDataSource.LoadTasweyaAsync`, `MoqaysaAccountShare`, `SuperAdminService`, `AuthService`, `UserPermissionOverride`, `SystemModule`, `PaymentOrderTasweyaLink`, `PaymentOrderStatus`, `CancellationToken`, `AccountEntity`, `ReportsService`, `TasweyaService`, `AuthTokenViewModel`, `ApplicationDbContext.OnModelCreating`, `IAuditLogService.LogStatusTransitionAsync`?**
+- **Why does `ApplicationDbContext` connect `ApplicationDbContext` to `MachineryViewModel`, `Moqaysa`, `AdminUserService`, `MaterialViewModel`, `PaymentOrder`, `FormulaConfigViewModel`, `Tasweya`, `Program.cs`, `RolePermission`, `ApplicationUser`, `ApplicationDbContext.OnModelCreating`, `MoqaysaService`, `AuditBacklog`, `Customer`, `RefreshToken`, `JobTitleService`, `MoqaysaMachineryItem`, `EfPrintDataSource.LoadTasweyaAsync`, `MoqaysaAccountShare`, `SuperAdminService`, `AuthService`, `UserPermissionOverride`, `SystemModule`, `PaymentOrderTasweyaLink`, `PaymentOrderStatus`, `CancellationToken`, `AccountEntity`, `ReportsService`, `TasweyaService`, `AuthTokenViewModel`, `TasweyaService.CreateUnifiedTasweyaInternalAsync`, `IAuditLogService.LogStatusTransitionAsync`?**
   _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **What connects `net9.0`, `MailKit (5.0.0)`, `Microsoft.AspNetCore.Authentication.JwtBearer (9.0.2)` to the rest of the system?**
   _1202 weakly-connected nodes found - possible documentation gaps or missing edges._
@@ -611,7 +611,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Should `MoqaysaDetailViewModel` be split into smaller, more focused modules?**
   _Cohesion score 0.038461538461538464 - nodes in this community are weakly interconnected._
-- **Why does `Tasweya` connect `Tasweya` to `ApplicationDbContext`, `WordExportService`, `AccountEntity`, `TasweyaService.CreateUnifiedTasweyaInternalAsync`, `MoqaysaService`, `PdfExportService`, `TasweyaService`, `Customer`, `DateTime`, `SystemModule`, `PaymentOrderService.CreateAsync`, `CentralPress.API.DTOs`, `ApplicationDbContext.OnModelCreating`, `PaymentOrderTasweyaLink`?**
+- **Why does `Tasweya` connect `Tasweya` to `ApplicationDbContext`, `WordExportService`, `AccountEntity`, `MoqaysaService`, `PdfExportService`, `TasweyaService`, `Customer`, `DateTime`, `SystemModule`, `PaymentOrderService.CreateAsync`, `CentralPress.API.DTOs`, `TasweyaService.CreateUnifiedTasweyaInternalAsync`, `PaymentOrderTasweyaLink`?**
   _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `MachineryViewModel` be split into smaller, more focused modules?**
   _Cohesion score 0.056429232192414434 - nodes in this community are weakly interconnected._

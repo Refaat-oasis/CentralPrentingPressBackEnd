@@ -123,8 +123,8 @@ public sealed record MoqaysaDraftPreviewRequest(
         var rawUnitPrice = parsedQty > 0m
             ? (SubTotal3 / parsedQty)
             : SubTotal3;
-        var unitPriceStr = Math.Round(rawUnitPrice, 2, MidpointRounding.AwayFromZero)
-            .ToString("0.00", CultureInfo.InvariantCulture);
+        var unitPriceStr = Math.Round(rawUnitPrice, 4, MidpointRounding.AwayFromZero)
+            .ToString("0.0000", CultureInfo.InvariantCulture);
 
         return new MoqaysaPrintData(
             JobOrderNo: string.IsNullOrWhiteSpace(JobOrderNumber) ? "مسودة" : JobOrderNumber.Trim(),

@@ -105,8 +105,20 @@ public class MoqaysaCalculationService
             ? Round2(res.SubTotal2 * (input.OtherPercent / 100m))
             : 0m;
 
-        // 39. إجمالي
-        res.SubTotal3 = Round2(res.SubTotal2 + res.OtherAmount);
+        // 39. إجمالي (قبل الضريبة) ومطابقة سعر الوحدة (٤ أرقام عشرية × الكمية = الإجمالي قبل الضريبة)
+        decimal rawSubTotal3 = Round2(res.SubTotal2 + res.OtherAmount);
+        if (input.Quantity > 0m)
+        {
+            res.ParsedQuantity = input.Quantity;
+            res.UnitPriceBeforeVat = Round4(rawSubTotal3 / input.Quantity);
+            res.SubTotal3 = Round2(res.UnitPriceBeforeVat * input.Quantity);
+        }
+        else
+        {
+            res.ParsedQuantity = 1.0m;
+            res.SubTotal3 = rawSubTotal3;
+            res.UnitPriceBeforeVat = Round4(res.SubTotal3);
+        }
 
         // 40. ض. القيمة المضافة (اختياري 14%)
         res.ApplyVat = input.ApplyVat;
@@ -118,11 +130,8 @@ public class MoqaysaCalculationService
         // 41. القيمة الإجمالية
         res.FinalGrandTotal = Round2(res.SubTotal3 + res.VatAmount);
 
-        // MED-07: Unified Unit Price Calculation
-        decimal qty = input.Quantity > 0m ? input.Quantity : 1.0m;
-        res.ParsedQuantity = qty;
-        res.UnitPriceBeforeVat = Round2(res.SubTotal3 / qty);
-        res.FinalUnitPrice = Round2(res.FinalGrandTotal / qty);
+        // MED-07: Unified Unit Price Calculation (4 decimal places)
+        res.FinalUnitPrice = Round4(res.FinalGrandTotal / res.ParsedQuantity);
 
         res.TafqeetArabicText = ArabicTafqeetService.ToWords(res.FinalGrandTotal);
 
