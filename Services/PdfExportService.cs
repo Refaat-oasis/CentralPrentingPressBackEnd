@@ -73,8 +73,8 @@ public class PdfExportService
     {
         decimal qty = MoqaysaService.ParseQuantity(m.RequiredQuantityText);
         decimal unitPriceBeforeVat = qty > 0m
-            ? MoqaysaCalculationService.Round2(m.SubTotal3 / qty)
-            : MoqaysaCalculationService.Round2(m.SubTotal3);
+            ? MoqaysaCalculationService.Round4(m.SubTotal3 / qty)
+            : MoqaysaCalculationService.Round4(m.SubTotal3);
 
         string tlvBase64 = ArabicTlvQrHelper.GenerateTlvBase64(
             "مطبعة جامعة أسيوط المركزية",
@@ -122,7 +122,7 @@ public class PdfExportService
                         row.RelativeItem(3).AlignCenter().Column(c =>
                         {
                             c.Item().Text($"مقايسة لإذن تشغيل رقم ( {ArabicDigits.ToArabicPreservingTechnical(m.JobOrderNumber)} )").Bold().FontSize(12).Underline();
-                            c.Item().PaddingTop(2).Text($"الكمية المطلوبة: {ArabicDigits.ToArabicPreservingTechnical(m.RequiredQuantityText)} (سعر النسخة: {ArabicDigits.FormatDecimal(unitPriceBeforeVat)} ج.م)").Bold().FontSize(8.5f);
+                            c.Item().PaddingTop(2).Text($"الكمية المطلوبة: {ArabicDigits.ToArabicPreservingTechnical(m.RequiredQuantityText)} (سعر النسخة: {ArabicDigits.FormatDecimal(unitPriceBeforeVat, 4)} ج.م)").Bold().FontSize(8.5f);
                         });
 
                         // Left: Press Seal / ISO Box with TLV Verification

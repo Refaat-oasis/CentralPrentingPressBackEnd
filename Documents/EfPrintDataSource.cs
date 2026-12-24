@@ -129,8 +129,8 @@ public sealed class EfPrintDataSource(ApplicationDbContext context) : IPrintData
         var rawUnitPrice = parsedQty > 0m
             ? (moqaysa.SubTotal3 / parsedQty)
             : moqaysa.SubTotal3;
-        var unitPriceStr = MoqaysaCalculationService.Round2(rawUnitPrice)
-            .ToString("0.00", CultureInfo.InvariantCulture);
+        var unitPriceStr = MoqaysaCalculationService.Round4(rawUnitPrice)
+            .ToString("0.0000", CultureInfo.InvariantCulture);
 
         var requester = moqaysa.Customer?.CustomerNameAr ?? string.Empty;
 
